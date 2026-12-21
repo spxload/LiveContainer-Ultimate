@@ -1,7 +1,7 @@
 /* Localized interface strings. English is the fallback for missing keys. */
 "%@ %@ is now available for download." = "%@ %@ доступна для скачивания.";
 "%@ %@ update. Released on %@." = "%@ %@ Обновление. %@.";
-"%@ App IDs" = "%@ App IDС.";
+"%@ App IDs" = "App ID: %@";
 "%@ App IDs Remaining" = "%@ App IDостаток";
 "%@ DAYS" = "%@ ДНИ";
 "%@ News" = "%@ Новости";
@@ -184,7 +184,7 @@
 "Failed to Resign SideStore" = "Не смог уйти SideStore";
 "Failed to Restore %@ Backup" = "Не удалось восстановить %@ Запасная запись";
 "Failed to Rotate Log" = "Не удалось перевернуть журнал";
-"Failed to Sign In" = "Не смогли зарегистрироваться";
+"Failed to Sign In" = "Ошибка входа";
 "Failed to Update %@" = "Не удалось обновить %@";
 "Failed to encode pairingFile!" = "Не удалось кодировать файл парирования!";
 "Failed to export account data!" = "Не удалось экспортировать данные счета!";
@@ -232,7 +232,7 @@
 "Inactive" = "Неактивность";
 "Include Account Password" = "Включить пароль учетной записи";
 "Info" = "Информация";
-"Install" = "Установка";
+"Install" = "Установить";
 "Install %@" = "Установка %@";
 "Install %@ Failed" = "Установка %@ Неудача";
 "Install App" = "Установка приложения";
@@ -245,8 +245,8 @@
 "JIT Successfully Enabled" = "JIT Успешно подготовить";
 "Keep Anisette data" = "Сохраняйте данные Anisette";
 "Keep Anisette headers" = "Держи заголовки \" Анисет \"";
-"Keep App Extensions (Register App ID for Each Extension)" = "Сохраняйте расширения приложений (регистрируйтесь) App ID для каждого расширения)";
-"Keep App Extensions (Use Main Profile)" = "Сохраняйте расширения приложений (используйте главный профиль)";
+"Keep App Extensions (Register App ID for Each Extension)" = "Сохранить расширения (отдельные App ID)";
+"Keep App Extensions (Use Main Profile)" = "Сохранить расширения (общий профиль)";
 "Keep Local Certificate" = "Сохраняйте местный сертификат";
 "Keep Original" = "Сохраняйте оригинальность";
 "Keep Original Icon" = "Сохраняйте оригинальную икону";
@@ -358,7 +358,7 @@
 "Reloaded Top Shelf" = "Перегруженная верхняя полоса";
 "Remove" = "Удалить";
 "Remove %@ Failed" = "Удалить %@ Неудача";
-"Remove App Extensions" = "Удалить расширения приложений";
+"Remove App Extensions" = "Удалить расширения";
 "Remove Icon" = "Удалить иконку";
 "Remove Source" = "Удалить источник";
 "Remove “%@” from SideStore?" = "Удалить  ⁇%@⁇  от SideStore?";
@@ -381,7 +381,7 @@
 "Revoke Certificate" = "Свидетельство о отмене";
 "Revoke Certificates" = "Сертификаты отмены";
 "Revoke and Resign Now" = "Отменить и уйти в отставку";
-"SIGN OUT" = "Выйти из строя";
+"SIGN OUT" = "Выйти";
 "SUPPORT US" = "Поддержите нас";
 "Search FAQ" = "Поиск FAQ";
 "See All" = "Смотрите все";
@@ -411,9 +411,9 @@
 "SideStore.conf missing!" = "SideStore.Conf пропал!";
 "Sideload and refresh apps directly on your device, untethered from a computer." = "Побочные загрузки и обновления приложений прямо на устройстве, не связанные с компьютером.";
 "Sideloaded" = "Поборочный";
-"Sign In with Apple ID" = "Подпишитесь с Apple ID";
-"Sign Out" = "Выйти из списка";
-"Sign in with your Apple ID to download apps from SideStore." = "Подпишитесь с вашим Apple ID для загрузки приложений из SideStore.";
+"Sign In with Apple ID" = "Войти с Apple ID";
+"Sign Out" = "Выйти";
+"Sign in with your Apple ID to download apps from SideStore." = "Войдите с Apple ID, чтобы скачивать приложения из SideStore.";
 "Signed in" = "Подписано";
 "Signed out of Apple ID. Reset adi.pb and header configs to defaults." = "Подписано Apple ID. Возобновить настройку add.pb и заголовка на дефолт.";
 "Signed out of Apple ID. You can now sign back in with fresh provisioning." = "Подписано Apple IDТеперь вы можете снова зарегистрироваться с новыми запасами.";
@@ -506,7 +506,7 @@
 "Unsupported Update Available" = "Неподдерживаемый обновление";
 "Unsupported Updates Available" = "Неподдерживаемые обновления";
 "Unsupported iOS Version" = "Неподдерживаемые iOS Версия";
-"Update" = "Обновление";
+"Update" = "Обновить";
 "Update %@" = "Обновление %@";
 "Update %@ Failed" = "Обновление %@ Неудача";
 "Updating sources…" = "Обновление источников...";
@@ -596,11 +596,11 @@
 "App ID ID" = "App ID Идентификационный номер";
 "App ID Information" = "App ID Информация";
 "App ID Metadata" = "App ID Метаданные";
-"App IDs" = "App IDС.";
+"App IDs" = "App ID";
 "App Storage Containers" = "Контейнеры для хранения приложений";
 "App Storage Used:" = "Используется хранилище приложений:";
 "Append Team ID to Bundle Identifier" = "Добавить идентификатор команды к идентификатору пакета";
-"Apple ID Password" = "Apple ID Пароль";
+"Apple ID Password" = "Пароль Apple ID";
 "Are you sure you want to clear all existing refresh attempt entries?" = "Вы уверены, что хотите удалить все существующие записи по попытке обновления?";
 "Are you sure you want to deactivate the active signing certificate locally?" = "Вы уверены, что хотите отключить сертификат о активной подписи на местном уровне?";
 "Are you sure you want to delete this certificate locally? This will remove it from the cached local store." = "Вы уверены, что хотите удалить этот сертификат локально? Это удалит его из локального магазина.";
@@ -923,7 +923,7 @@
 "Parse Error" = "Ошибка анализа";
 "Paste your PEM-formatted private key below, or import it from a text file." = "Вставьте свой частный ключ в формате PEM ниже или импортируйте его из текстового файла.";
 "Please enter a password for the certificate." = "Пожалуйста, введите пароль для сертификата.";
-"Please enter your Apple ID password to complete sign-in." = "Пожалуйста, введите Apple ID пароль для завершения регистрации.";
+"Please enter your Apple ID password to complete sign-in." = "Для входа введите пароль Apple ID.";
 "Portal" = "Портал";
 "Preferred" = "Предпочтительное";
 "Preferred Protocol" = "Предпочтительный протокол";
@@ -1015,7 +1015,7 @@
 "SideSign Client Configuration" = "Конфигурация клиента SideSign";
 "SideSign Config" = "Конфигурация страничного знака";
 "SideStore Ready" = "SideStore Готов.";
-"Sign In" = "Запись";
+"Sign In" = "Войти";
 "Signature & Public Key Details" = "Подпись и ключевые данные";
 "Sort By" = "Попо sortie";
 "Sort Certificates" = "Сертификаты сортировки";

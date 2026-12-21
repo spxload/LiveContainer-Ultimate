@@ -1,6 +1,972 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "LiveContainer 配对码：%@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LiveContainer PIN: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LiveContainer 配对码：%@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Код LiveContainer: %@"
+          }
+        }
+      }
+    },
+    "请在开发者模式配对弹窗中输入 %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter %@ in the Developer Mode pairing dialog"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在开发者模式配对弹窗中输入 %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите %@ в окне сопряжения режима разработчика"
+          }
+        }
+      }
+    },
+    "LiveContainer 配对验证码：%@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LiveContainer pairing code: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LiveContainer 配对验证码：%@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Код сопряжения LiveContainer: %@"
+          }
+        }
+      }
+    },
+    "请在系统设置 › 开发者模式中输入 6 位验证码：%@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the six-digit code in Settings › Developer Mode: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在系统设置 › 开发者模式中输入 6 位验证码：%@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите шестизначный код в настройках режима разработчика: %@"
+          }
+        }
+      }
+    },
+    "已配置 (LS+GC=true, games)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configured (LS+GC=true, games)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已配置 (LS+GC=true, games)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настроено (LS+GC=true, games)"
+          }
+        }
+      }
+    },
+    "部分缺失 (LS=%@, GC=%@, cat=%@)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incomplete (LS=%@, GC=%@, cat=%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分缺失 (LS=%@, GC=%@, cat=%@)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не всё настроено (LS=%@, GC=%@, cat=%@)"
+          }
+        }
+      }
+    },
+    "%@（LocalDevVPN 已安装可兜底）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (LocalDevVPN available)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（LocalDevVPN 已安装可兜底）"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (резерв — LocalDevVPN)"
+          }
+        }
+      }
+    },
+    "%@（未安装 LocalDevVPN）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (LocalDevVPN missing)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（未安装 LocalDevVPN）"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (нет LocalDevVPN)"
+          }
+        }
+      }
+    },
+    "未检测" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not checked"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未检测"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет данных"
+          }
+        }
+      }
+    },
+    "%@ · 缓存 %@/%@（%@ · %@）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Cache %@/%@ (%@ · %@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 缓存 %@/%@（%@ · %@）"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Кеш %@/%@ (%@ · %@)"
+          }
+        }
+      }
+    },
+    "自定义脚本（Base64，%@ 字符）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom script (Base64, %@ characters)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定义脚本（Base64，%@ 字符）"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свой скрипт (Base64, знаков: %@)"
+          }
+        }
+      }
+    },
+    "监听端口：%@（已发布 _remotepairing-pairable-host._tcp）\n请现在前往系统「设置 -> 隐私与安全性 -> 开发者模式」点击「与 LiveContainer 配对」。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listening on port %@ (_remotepairing-pairable-host._tcp)\nOpen Settings → Privacy & Security → Developer Mode and pair with LiveContainer."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "监听端口：%@（已发布 _remotepairing-pairable-host._tcp）\n请现在前往系统「设置 -> 隐私与安全性 -> 开发者模式」点击「与 LiveContainer 配对」。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порт %@ (_remotepairing-pairable-host._tcp)\nОткройте «Настройки» → «Конфиденциальность и безопасность» → «Режим разработчика» и выберите сопряжение с LiveContainer."
+          }
+        }
+      }
+    },
+    "未检测到 utun" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No utun detected"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未检测到 utun"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет интерфейса utun"
+          }
+        }
+      }
+    },
+    "实测闭环 + lockdownd 握手成功" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback and lockdownd handshake successful"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实测闭环 + lockdownd 握手成功"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback и lockdownd работают"
+          }
+        }
+      }
+    },
+    "物理内存：%@\n" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RAM: %@\n"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "物理内存：%@\n"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Память: %@\n"
+          }
+        }
+      }
+    },
+    "当前占用：%@\n" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used: %@\n"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前占用：%@\n"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Занято: %@\n"
+          }
+        }
+      }
+    },
+    "剩余可用：%@\n" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available: %@\n"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩余可用：%@\n"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступно: %@\n"
+          }
+        }
+      }
+    },
+    "清理前内存占用：%@\n清理后内存占用：%@\n（仅清理启动器图片/网络缓存与临时文件，不触碰游戏存档与模组。）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before: %@\nAfter: %@\nOnly launcher caches and temporary files were cleared. Saves and mods are intact."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清理前内存占用：%@\n清理后内存占用：%@\n（仅清理启动器图片/网络缓存与临时文件，不触碰游戏存档与模组。）"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До очистки: %@\nПосле: %@\nУдалены только кеш и временные файлы лаунчера. Сохранения и моды на месте."
+          }
+        }
+      }
+    },
+    "10.7.0.1 本地回环连通正常（%@），DDI 已挂载。\nTXM/SPTM 状态：%@\nStikJIT 版本：%@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10.7.0.1 reachable (%@), DDI mounted.\nTXM/SPTM: %@\nStikJIT: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10.7.0.1 本地回环连通正常（%@），DDI 已挂载。\nTXM/SPTM 状态：%@\nStikJIT 版本：%@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связь с 10.7.0.1 есть (%@), DDI подключён.\nTXM/SPTM: %@\nStikJIT: %@"
+          }
+        }
+      }
+    },
+    "未能连接到 10.7.0.1 RSD 隧道：\n%@\n\n请确认代理本地回环（10.7.0.1）或 LocalDevVPN 已开启，且系统已开启开发者模式。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RSD tunnel to 10.7.0.1 failed:\n%@\n\nCheck Loopback or LocalDevVPN and Developer Mode."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能连接到 10.7.0.1 RSD 隧道：\n%@\n\n请确认代理本地回环（10.7.0.1）或 LocalDevVPN 已开启，且系统已开启开发者模式。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет связи с RSD на 10.7.0.1:\n%@\n\nПроверьте Loopback или LocalDevVPN и включите режим разработчика."
+          }
+        }
+      }
+    },
+    "已从 GitHub 下载并写入当前系统对应的最新 DDI（本地缓存 %@/%@ 个文件），来源模式已切换为「在线下载」。\n\n如需切回离线包，随时可点击「使用 / 恢复内置离线 DDI」。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latest DDI downloaded from GitHub (%@/%@ files cached). Online mode enabled.\n\nYou can restore the bundled DDI anytime."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已从 GitHub 下载并写入当前系统对应的最新 DDI（本地缓存 %@/%@ 个文件），来源模式已切换为「在线下载」。\n\n如需切回离线包，随时可点击「使用 / 恢复内置离线 DDI」。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DDI загружен с GitHub. В кеше %@ из %@ файлов. Включена загрузка из сети.\n\nВстроенный DDI можно восстановить в любой момент."
+          }
+        }
+      }
+    },
+    "已将安装包自带的 %@（%@ 个文件）写入本地缓存并同步给内置 StikJIT / StikDebug，无需从 GitHub 下载。\n\n注：重启设备后首次挂载 DDI 时，iOS 仍会向苹果官方 TSS 服务器请求几 KB 的一次性签名票据。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cached %@ (%@ files) for StikJIT and StikDebug without GitHub.\n\nAfter reboot, the first DDI mount requests a small signing ticket from Apple TSS."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将安装包自带的 %@（%@ 个文件）写入本地缓存并同步给内置 StikJIT / StikDebug，无需从 GitHub 下载。\n\n注：重启设备后首次挂载 DDI 时，iOS 仍会向苹果官方 TSS 服务器请求几 KB 的一次性签名票据。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В кеше %@ (файлов: %@). StikJIT и StikDebug используют их без загрузки с GitHub.\n\nПосле перезагрузки при первом подключении DDI система запросит разовую подпись у Apple TSS."
+          }
+        }
+      }
+    },
+    "设备：%@ (%@)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device: %@ (%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设备：%@ (%@)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройство: %@ (%@)"
+          }
+        }
+      }
+    },
+    "在系统「快捷指令」新建一条指令，命名为「%@」，依次添加以下 3 个动作：" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a shortcut named “%@” in Shortcuts and add these three actions in order."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在系统「快捷指令」新建一条指令，命名为「%@」，依次添加以下 3 个动作："
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В приложении «Команды» создайте команду «%@» и добавьте три действия по порядку."
+          }
+        }
+      }
+    },
+    "Increased Memory Limit：签名=%@ / 描述文件=%@\n" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Increased Memory Limit: Signature: %@ / profile: %@\n"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Increased Memory Limit：签名=%@ / 描述文件=%@\n"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Increased Memory Limit: Подпись: %@ / профиль: %@\n"
+          }
+        }
+      }
+    },
+    "Extended Virtual Addressing：签名=%@ / 描述文件=%@\n" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extended Virtual Addressing: Signature: %@ / profile: %@\n"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extended Virtual Addressing：签名=%@ / 描述文件=%@\n"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extended Virtual Addressing: Подпись: %@ / профиль: %@\n"
+          }
+        }
+      }
+    },
+    "Increased Debugging Memory：签名=%@ / 描述文件=%@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Increased Debugging Memory: Signature: %@ / profile: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Increased Debugging Memory：签名=%@ / 描述文件=%@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Increased Debugging Memory: Подпись: %@ / профиль: %@"
+          }
+        }
+      }
+    },
+    "有效 · RemotePairing（来源：%@）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valid · RemotePairing (%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有效 · RemotePairing（来源：%@）"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Активен · RemotePairing (%@)"
+          }
+        }
+      }
+    },
+    "有效 · 双格式（来源：%@）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valid · Dual format (%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有效 · 双格式（来源：%@）"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Активны оба формата (%@)"
+          }
+        }
+      }
+    },
+    "代理本地回环已通（%@）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback active (%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "代理本地回环已通（%@）"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback активен (%@)"
+          }
+        }
+      }
+    },
+    "代理本地回环已通（%@，%@）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback active (%@, %@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "代理本地回环已通（%@，%@）"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback активен (%@, %@)"
+          }
+        }
+      }
+    },
+    "LocalDevVPN 已连接（%@）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LocalDevVPN connected (%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LocalDevVPN 已连接（%@）"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LocalDevVPN подключён (%@)"
+          }
+        }
+      }
+    },
+    "LocalDevVPN 已连接（%@，%@）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LocalDevVPN connected (%@, %@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LocalDevVPN 已连接（%@，%@）"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LocalDevVPN подключён (%@, %@)"
+          }
+        }
+      }
+    },
+    "检测到代理/VPN（%@），但 10.7.0.1 回环未通" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN detected (%@), Loopback 10.7.0.1 unavailable"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检测到代理/VPN（%@），但 10.7.0.1 回环未通"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN найден (%@), петля 10.7.0.1 не работает"
+          }
+        }
+      }
+    },
+    "等待 LocalDevVPN 连接完成后立即打开内置 SideStore..." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for LocalDevVPN to open SideStore…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待 LocalDevVPN 连接完成后立即打开内置 SideStore..."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидание LocalDevVPN для запуска SideStore…"
+          }
+        }
+      }
+    },
+    "已触发快捷指令「%@」，等待飞行模式 + LocalDevVPN 回调启动游戏..." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortcut “%@” started. Waiting for Airplane Mode and LocalDevVPN…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已触发快捷指令「%@」，等待飞行模式 + LocalDevVPN 回调启动游戏..."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Команда «%@» запущена. Ожидание авиарежима и LocalDevVPN…"
+          }
+        }
+      }
+    },
+    "已触发快捷指令「%@」，等待飞行模式回环就绪后进入 SideStore..." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortcut “%@” started. Waiting for Loopback to open SideStore…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已触发快捷指令「%@」，等待飞行模式回环就绪后进入 SideStore..."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Команда «%@» запущена. Ожидание Loopback для запуска SideStore…"
+          }
+        }
+      }
+    },
+    "快捷指令「%@」已返回，但 10.7.0.1 本地回环暂未连通，请确认快捷指令已开启飞行模式并连接 LocalDevVPN。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortcut “%@” returned. Check Airplane Mode and LocalDevVPN. Loopback 10.7.0.1 unavailable."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快捷指令「%@」已返回，但 10.7.0.1 本地回环暂未连通，请确认快捷指令已开启飞行模式并连接 LocalDevVPN。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После команды «%@» нет связи с 10.7.0.1. Проверьте авиарежим и LocalDevVPN."
+          }
+        }
+      }
+    },
+    "内置 SideStore (RemoteRP)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SideStore (RemoteRP)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内置 SideStore (RemoteRP)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SideStore"
+          }
+        }
+      }
+    },
+    "内置 SideStore (ALTPairingFile)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SideStore (ALTPairingFile)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内置 SideStore (ALTPairingFile)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SideStore (ALTPairingFile)"
+          }
+        }
+      }
+    },
+    "内置 SideStore (Lockdown)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SideStore (Lockdown)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内置 SideStore (Lockdown)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SideStore (Lockdown)"
+          }
+        }
+      }
+    },
+    "内置 SideStore (%@)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SideStore (%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内置 SideStore (%@)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SideStore (%@)"
+          }
+        }
+      }
+    },
     "1. 流量自动飞行模式开 JIT（最省事）：点击上方入口配置 3 步系统「快捷指令」，以后纯流量点游戏时会自动切飞行模式 + 连 LocalDevVPN + 跳回秒开 JIT，进游戏后再关飞行模式即可恢复流量。" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -329,7 +1295,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1. \"Откройте URL\"→ localdevvpn://enable(или выберите LocalDevVPN 的「连接」动作）"
+            "value" : "1. Открыть URL → localdevvpn://enable или выбрать «Подключить» в LocalDevVPN"
           }
         },
         "ar" : {
@@ -460,7 +1426,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1. \"Стать режим полета\"→ Стать режим лета в качестве клапана для открытия клапаны"
+            "value" : "1. Включить авиарежим"
           }
         },
         "ar" : {
@@ -591,7 +1557,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "10.7.0.1 Обзоры"
+            "value" : "Статус 10.7.0.1"
           }
         },
         "ar" : {
@@ -722,7 +1688,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "10.7.0.1 Местные круги"
+            "value" : "Loopback 10.7.0.1"
           }
         },
         "ar" : {
@@ -1115,7 +2081,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2. \"Подождите\"→ 1 секунду"
+            "value" : "2. Подождать 1 секунду"
           }
         },
         "ar" : {
@@ -1246,7 +2212,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "3 种实测可用方案："
+            "value" : "Три способа подключения"
           }
         },
         "ar" : {
@@ -1770,7 +2736,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "3. \"Стать режим полета\"→ Стать режим лета в качестве клапана для открытия клапаны"
+            "value" : "3. Включить авиарежим"
           }
         },
         "ar" : {
@@ -2032,7 +2998,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "4. \"Подождите\"→ 1 секунду"
+            "value" : "4. Подождать 1 секунду"
           }
         },
         "ar" : {
@@ -3735,7 +4701,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "LiveContainer Самодельный двойник"
+            "value" : "Сопряжение LiveContainer"
           }
         },
         "ar" : {
@@ -3866,7 +4832,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "LiveContainer Самопокупание"
+            "value" : "Сопряжение LiveContainer"
           }
         },
         "ar" : {
@@ -5438,7 +6404,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "StikJIT Издание"
+            "value" : "Версия StikJIT"
           }
         },
         "ar" : {
@@ -5569,7 +6535,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TCP 10.7.0.1 Местные обратные круги"
+            "value" : "TCP 10.7.0.1 Loopback"
           }
         },
         "ar" : {
@@ -5700,7 +6666,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TCP-окружение закрыто (lockdownnd)"
+            "value" : "TCP работает (lockdownd)"
           }
         },
         "ar" : {
@@ -5831,7 +6797,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TCP-поместный обратный тест прошел"
+            "value" : "TCP Loopback работает"
           }
         },
         "ar" : {
@@ -6093,7 +7059,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "UDP + TCP цикл прошел"
+            "value" : "UDP и TCP работают"
           }
         },
         "ar" : {
@@ -6224,7 +7190,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "UDP / TCP не работает"
+            "value" : "UDP и TCP недоступны"
           }
         },
         "ar" : {
@@ -6355,7 +7321,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "UDP 10.7.0.1 Смены источников обратно"
+            "value" : "UDP 10.7.0.1 Loopback"
           }
         },
         "ar" : {
@@ -6486,7 +7452,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "UDP-роунда прошла"
+            "value" : "UDP Loopback работает"
           }
         },
         "ar" : {
@@ -6617,7 +7583,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ultimate повышает производительность"
+            "value" : "Производительность"
           }
         },
         "ar" : {
@@ -6879,7 +7845,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В этом случае, вы можете получить доступ к Wi-Fi."
+            "value" : "Wi-Fi (мобильная сеть в резерве)"
           }
         },
         "ar" : {
@@ -7403,7 +8369,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS 27 Включение в сеть бездротового самоподключения (без компьютера)"
+            "value" : "Беспроводное сопряжение"
           }
         },
         "ar" : {
@@ -7534,7 +8500,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS 27 Самодельный параллель"
+            "value" : "Сопряжение в iOS 27"
           }
         },
         "ar" : {
@@ -55649,7 +56615,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Встроенный в одно клавишу SideStore Сопоставление документов"
+            "value" : "Взять файл из SideStore"
           }
         },
         "ar" : {
@@ -56173,7 +57139,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Одно клавиши, чтобы обнаружить и обновлять кольцо SideStore"
+            "value" : "Проверить и обновить SideStore"
           }
         },
         "ar" : {
@@ -56304,7 +57270,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Одно клавиши, чтобы обнаружить обратный цикл и обновлять все приложения"
+            "value" : "Проверить и обновить всё"
           }
         },
         "ar" : {
@@ -56435,7 +57401,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кнопка для обнаружения обратного круга и обновления встроенного SideStore"
+            "value" : "Проверить и обновить SideStore"
           }
         },
         "ar" : {
@@ -56566,7 +57532,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Одно клавиши перезаписывать конфигурацию круга (не влияет на перезапись первоначального агента)"
+            "value" : "Модули Loopback для прокси"
           }
         },
         "ar" : {
@@ -57483,7 +58449,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В этом случае, вы можете использовать VPN, чтобы получить доступ к веб-сайту."
+            "value" : "Только Loopback прокси"
           }
         },
         "ar" : {
@@ -58007,7 +58973,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "代理本地回环已通直接刷新，不通时自动用 LocalDevVPN Подкольчик"
+            "value" : "Если Loopback недоступен, подключится LocalDevVPN."
           }
         },
         "ar" : {
@@ -58924,7 +59890,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Включение в систему DDI / Управление сценариями"
+            "value" : "Память, сопряжение, DDI и скрипты"
           }
         },
         "ar" : {
@@ -59055,7 +60021,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Внутренние StikJIT / StikDebug Сопоставление"
+            "value" : "Сопряжение StikJIT и StikDebug"
           }
         },
         "ar" : {
@@ -59186,7 +60152,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Внутренние StikJIT Окружающая среда готова"
+            "value" : "StikJIT готов"
           }
         },
         "ar" : {
@@ -59448,7 +60414,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Встроенные доступны"
+            "value" : "Есть в комплекте"
           }
         },
         "ar" : {
@@ -60889,7 +61855,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удаление ввозимого StikJIT Сопоставление документов"
+            "value" : "Удалить файл сопряжения StikJIT"
           }
         },
         "ar" : {
@@ -61020,7 +61986,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "刷新并检查内存权限"
+            "value" : "Проверить права на память"
           }
         },
         "ar" : {
@@ -61151,7 +62117,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обновление сети и состояние кружков"
+            "value" : "Проверка сети и Loopback…"
           }
         },
         "ar" : {
@@ -61937,7 +62903,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отмена паров"
+            "value" : "Отмена сопряжения"
           }
         },
         "ar" : {
@@ -63771,7 +64737,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Включить Mod Workshop в \"Глубину\"LCModHub）"
+            "value" : "Показать кнопку LCModHub"
           }
         },
         "ar" : {
@@ -64164,7 +65130,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Окружающая среда и стратегии VPN"
+            "value" : "Loopback и VPN"
           }
         },
         "ar" : {
@@ -65212,7 +66178,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Основные переключения"
+            "value" : "Основные настройки"
           }
         },
         "ar" : {
@@ -66522,7 +67488,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Модель многозадачных окна"
+            "value" : "Плавающие окна"
           }
         },
         "ar" : {
@@ -67046,7 +68012,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "实时本地回环检测（10.7.0.1）"
+            "value" : "Проверка Loopback 10.7.0.1"
           }
         },
         "ar" : {
@@ -67177,7 +68143,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Реальный интернет-детекция"
+            "value" : "Проверка сети"
           }
         },
         "ar" : {
@@ -67439,7 +68405,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Проверка TCP-заключения (нулевая ошибка)"
+            "value" : "TCP работает"
           }
         },
         "ar" : {
@@ -67570,7 +68536,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Проверка прошла"
+            "value" : "Работает"
           }
         },
         "ar" : {
@@ -70190,7 +71156,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Загруженные"
+            "value" : "Подключён"
           }
         },
         "ar" : {
@@ -71107,7 +72073,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Начать собственный беспроводной самопарирование"
+            "value" : "Начать сопряжение"
           }
         },
         "ar" : {
@@ -71500,7 +72466,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Оставшиеся запасы памяти"
+            "value" : "Доступная память"
           }
         },
         "ar" : {
@@ -71762,7 +72728,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Современное состояние сети"
+            "value" : "Статус сети"
           }
         },
         "ar" : {
@@ -71893,7 +72859,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Современная сетевая среда"
+            "value" : "Сеть"
           }
         },
         "ar" : {
@@ -72679,7 +73645,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Устройство и JIT Центр"
+            "value" : "Быстродействие и JIT"
           }
         },
         "ar" : {
@@ -72810,7 +73776,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Диагностика производительности и памяти"
+            "value" : "Диагностика памяти"
           }
         },
         "ar" : {
@@ -73596,7 +74562,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть Каринг Конфигурация"
+            "value" : "Открыть настройки Karing"
           }
         },
         "ar" : {
@@ -73858,7 +74824,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть встроенное StikDebug 3.3.0 (Одно-задачи)"
+            "value" : "Открыть StikDebug 3.3.0 отдельно"
           }
         },
         "ar" : {
@@ -73989,7 +74955,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть встроенное StikDebug 3.3.0 (Многозадачные окна)"
+            "value" : "StikDebug 3.3.0 в окне"
           }
         },
         "ar" : {
@@ -74251,7 +75217,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "推荐保持「自动：本地回环优先，LocalDevVPN \"Путь\" - открытие \"Путо-потока Автоматический режим полета\" JIT\"После этого, когда обнаруживается отсутствие Wi-Fi и задействованный в работе сотовой связи, система автоматически активирует оперативный командный сигнал, отключающий режим полета, чтобы не спускать контроль-центр каждый раз, когда он будет подключен к ручной помощи\"."
+            "value" : "Рекомендуем режим «Авто». При включённом авто-авиарежиме для JIT без Wi-Fi запускается команда для подключения LocalDevVPN."
           }
         },
         "ar" : {
@@ -75430,7 +76396,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не встроенный пакет"
+            "value" : "Нет в комплекте"
           }
         },
         "ar" : {
@@ -76871,7 +77837,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не отвечают"
+            "value" : "Нет ответа"
           }
         },
         "ar" : {
@@ -77264,7 +78230,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не загружен"
+            "value" : "Не подключён"
           }
         },
         "ar" : {
@@ -77526,7 +78492,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не обнаружены 10.7.0.1"
+            "value" : "Loopback 10.7.0.1 недоступен"
           }
         },
         "ar" : {
@@ -78181,7 +79147,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Неконфигурированные файлы параллели"
+            "value" : "Нет файла сопряжения"
           }
         },
         "ar" : {
@@ -78312,7 +79278,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "местные круги и SideStore"
+            "value" : "Loopback и SideStore"
           }
         },
         "ar" : {
@@ -78443,7 +79409,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Местные кружки и стратегии VPN"
+            "value" : "Loopback и VPN"
           }
         },
         "ar" : {
@@ -78574,7 +79540,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Местные кружки и агенты"
+            "value" : "Loopback и прокси"
           }
         },
         "ar" : {
@@ -78836,7 +79802,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Местные обзоры и агенты для совместного проживания / трафика"
+            "value" : "Loopback, прокси и мобильная сеть"
           }
         },
         "ar" : {
@@ -78967,7 +79933,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "本机无线自配对成功！"
+            "value" : "Сопряжение выполнено!"
           }
         },
         "ar" : {
@@ -79884,7 +80850,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Установлено, что агент/VPN не был проникнут, но 10.7.0.1 не был пронзирован."
+            "value" : "VPN найден, петля 10.7.0.1 не работает"
           }
         },
         "ar" : {
@@ -80015,7 +80981,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Автоматическое движение при обнаружении чистого движения JIT"
+            "value" : "Авто-авиарежим для JIT"
           }
         },
         "ar" : {
@@ -80408,7 +81374,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Я проверяю 10.7.0.1 локально обратный круг (UDP + TCP закрытый круг / lockdownd)..."
+            "value" : "Проверка UDP и TCP на 10.7.0.1…"
           }
         },
         "ar" : {
@@ -80801,7 +81767,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "- Я не могу."
+            "value" : "Проверка Loopback 10.7.0.1…"
           }
         },
         "ar" : {
@@ -81587,7 +82553,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Активное канальное сеть Карты / IP-роутинги"
+            "value" : "Активный VPN / TUN"
           }
         },
         "ar" : {
@@ -81718,7 +82684,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Автоматический режим движения"
+            "value" : "Авто-авиарежим"
           }
         },
         "ar" : {
@@ -81849,7 +82815,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Автоматический режим движения JIT"
+            "value" : "Авто-авиарежим для JIT"
           }
         },
         "ar" : {
@@ -82373,7 +83339,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Окружающий обзор"
+            "value" : "Сводка"
           }
         },
         "ar" : {
@@ -82504,7 +83470,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "生效必看 4 步（此前“写了没效果”几乎都卡在这几步）："
+            "value" : "Четыре шага для применения настроек"
           }
         },
         "ar" : {
@@ -83159,7 +84125,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Немедленно переоценить местные обратные круги"
+            "value" : "Проверить Loopback"
           }
         },
         "ar" : {
@@ -83290,7 +84256,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ждите. LocalDevVPN Включение игры запускается сразу после завершения..."
+            "value" : "Ожидание LocalDevVPN для запуска игры…"
           }
         },
         "ar" : {
@@ -83421,7 +84387,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ждите. LocalDevVPN После завершения подключения автоматически входит SideStore И нажмите на обновление..."
+            "value" : "Ожидание LocalDevVPN для обновления в SideStore…"
           }
         },
         "ar" : {
@@ -83814,7 +84780,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Конфигурация системных игр"
+            "value" : "Игровой режим"
           }
         },
         "ar" : {
@@ -84338,7 +85304,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "И это не значит, что мы не можем быть в безопасности."
+            "value" : "Мобильная сеть без Wi-Fi"
           }
         },
         "ar" : {
@@ -84469,7 +85435,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Общий выбор"
+            "value" : "Итог проверки"
           }
         },
         "ar" : {
@@ -85648,7 +86614,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Автоматическая: местные вернки приоритетно,LocalDevVPN 兜底（推荐）"
+            "value" : "Авто (Loopback → LocalDevVPN)"
           }
         },
         "ar" : {
@@ -85910,7 +86876,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Самопокупание не завершено"
+            "value" : "Сопряжение не завершено"
           }
         },
         "ar" : {
@@ -86041,7 +87007,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Если используемый агент не поддерживает трехуровневую 10.7.0.1 кругозора отражения (или если старое программное обеспечение не обновлено), поддерживайте дефолтную стратегию \"Автомобиль: местный кругозор в первую очередь\",LocalDevVPN \"День\" - это только запуск. JIT Игры или продление запускаются автоматически в течение двух секунд LocalDevVPNВ игру, ищите JIT 后随时可切回日常代理，不会掉 JIT。"
+            "value" : "Если прокси не поддерживает Loopback 10.7.0.1, оставьте режим «Авто». При необходимости подключится LocalDevVPN."
           }
         },
         "ar" : {
@@ -86434,7 +87400,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Физическая память устройств"
+            "value" : "Память устройства"
           }
         },
         "ar" : {
@@ -88137,7 +89103,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Недействительные пары документов"
+            "value" : "Неверный файл сопряжения"
           }
         },
         "ar" : {
@@ -88268,7 +89234,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сопоставление файлов"
+            "value" : "Файл сопряжения"
           }
         },
         "ar" : {
@@ -88923,7 +89889,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Возобновление самопарирования"
+            "value" : "Повторить сопряжение"
           }
         },
         "ar" : {
@@ -89709,7 +90675,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Мод полета / Без сети"
+            "value" : "Авиарежим / нет сети"
           }
         },
         "ar" : {
@@ -89971,7 +90937,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Работа в фоне (защита от выгрузки)"
+            "value" : "Работа в фоне"
           }
         },
         "ar" : {
@@ -90102,7 +91068,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Включено · Бесшумный звук активен (не прерывает другие приложения)"
+            "value" : "Включено · Тихий звук не мешает другим приложениям"
           }
         },
         "ar" : {
@@ -90233,7 +91199,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Включено · Активация фоновой аудиосессии"
+            "value" : "Включение фонового звука…"
           }
         },
         "ar" : {
@@ -90364,7 +91330,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Снижает риск выгрузки iOS при переключении приложений и многозадачности"
+            "value" : "Помогает приложению работать в фоне при переключении окон."
           }
         },
         "ar" : {
@@ -90442,7 +91408,7 @@
         "de" : { "stringUnit" : { "state" : "translated", "value" : "Schnellwechsler" } },
         "it" : { "stringUnit" : { "state" : "translated", "value" : "Cambio rapido" } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Troca rápida" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Быстрое переключение" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Переключатель" } },
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "المبدّل السريع" } },
         "hi" : { "stringUnit" : { "state" : "translated", "value" : "त्वरित स्विचर" } },
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Pengalih Cepat" } },
@@ -90468,7 +91434,7 @@
         "de" : { "stringUnit" : { "state" : "translated", "value" : "Aktuell: %@" } },
         "it" : { "stringUnit" : { "state" : "translated", "value" : "Attuale: %@" } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Atual: %@" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Текущее: %@" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Сейчас: %@" } },
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "الحالي: %@" } },
         "hi" : { "stringUnit" : { "state" : "translated", "value" : "वर्तमान: %@" } },
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Saat ini: %@" } },
@@ -90520,7 +91486,7 @@
         "de" : { "stringUnit" : { "state" : "translated", "value" : "Integrierte Tools" } },
         "it" : { "stringUnit" : { "state" : "translated", "value" : "Strumenti integrati" } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Ferramentas integradas" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Встроенные инструменты" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Инструменты" } },
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "الأدوات المدمجة" } },
         "hi" : { "stringUnit" : { "state" : "translated", "value" : "अंतर्निहित उपकरण" } },
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Alat Bawaan" } },
@@ -90546,7 +91512,7 @@
         "de" : { "stringUnit" : { "state" : "translated", "value" : "Keine weiteren Apps installiert" } },
         "it" : { "stringUnit" : { "state" : "translated", "value" : "Nessun'altra app installata" } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Nenhum outro app instalado" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Нет других установленных приложений" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Других приложений нет" } },
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "لا توجد تطبيقات أخرى مثبتة" } },
         "hi" : { "stringUnit" : { "state" : "translated", "value" : "कोई अन्य इंस्टॉल ऐप नहीं है" } },
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Tidak ada aplikasi terpasang lainnya" } },
@@ -90572,7 +91538,7 @@
         "de" : { "stringUnit" : { "state" : "translated", "value" : "Zurück zum LiveContainer-Startbildschirm" } },
         "it" : { "stringUnit" : { "state" : "translated", "value" : "Torna alla home di LiveContainer" } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Voltar ao início do LiveContainer" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "На главный экран LiveContainer" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Назад в LiveContainer" } },
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "العودة إلى واجهة LiveContainer" } },
         "hi" : { "stringUnit" : { "state" : "translated", "value" : "LiveContainer होम पर लौटें" } },
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Kembali ke Beranda LiveContainer" } },
@@ -90598,7 +91564,7 @@
         "de" : { "stringUnit" : { "state" : "translated", "value" : "Schwebenden Ball ausblenden" } },
         "it" : { "stringUnit" : { "state" : "translated", "value" : "Nascondi pulsante flottante" } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Ocultar botão flutuante" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Скрыть плавающую кнопку" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Скрыть кнопку" } },
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "إخفاء الزر العائم" } },
         "hi" : { "stringUnit" : { "state" : "translated", "value" : "फ्लोटिंग बॉल छिपाएं" } },
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Sembunyikan Bola Mengambang" } },
@@ -90624,7 +91590,7 @@
         "de" : { "stringUnit" : { "state" : "translated", "value" : "Ball sichtbar · Zum Ausblenden mit 2 Fingern doppeltippen" } },
         "it" : { "stringUnit" : { "state" : "translated", "value" : "Pulsante visibile · Doppio tocco con 2 dita per nascondere" } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Botão visível · Toque duplo com 2 dedos para ocultar" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Кнопка показана · Двойное касание двумя пальцами скроет её" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Чтобы скрыть кнопку, дважды коснитесь экрана двумя пальцами." } },
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "الزر ظاهر · انقر مرتين بإصبعين للإخفاء" } },
         "hi" : { "stringUnit" : { "state" : "translated", "value" : "बॉल दिखाई गई · छिपाने के लिए 2 अंगुलियों से डबल-टैप करें" } },
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Bola ditampilkan · Ketuk 2x dengan 2 jari untuk menyembunyikan" } },
@@ -90650,7 +91616,7 @@
         "de" : { "stringUnit" : { "state" : "translated", "value" : "Ball sichtbar · Vom rechten Rand nach links wischen zum Ausblenden" } },
         "it" : { "stringUnit" : { "state" : "translated", "value" : "Pulsante visibile · Scorri dal bordo destro verso sinistra per nascondere" } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Botão visível · Deslize da borda direita para ocultar" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Кнопка показана · Смахните от правого края влево, чтобы скрыть" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Чтобы скрыть кнопку, смахните от правого края." } },
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "الزر ظاهر · اسحب من الحافة اليمنى للداخل للإخفاء" } },
         "hi" : { "stringUnit" : { "state" : "translated", "value" : "बॉल दिखाई गई · छिपाने के लिए दाएँ किनारे से अंदर स्वाइप करें" } },
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Bola ditampilkan · Usap ke kiri dari tepi kanan untuk menyembunyikan" } },
@@ -90676,7 +91642,7 @@
         "de" : { "stringUnit" : { "state" : "translated", "value" : "Schwebender App-Wechsler" } },
         "it" : { "stringUnit" : { "state" : "translated", "value" : "Pulsante flottante cambio rapido" } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Botão flutuante de troca rápida" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Плавающий переключатель приложений" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Быстрый переключатель" } },
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "الزر العائم للتبديل السريع" } },
         "hi" : { "stringUnit" : { "state" : "translated", "value" : "इन-ऐप फ्लोटिंग स्विचर" } },
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Pengalih Mengambang Dalam Aplikasi" } },
@@ -90702,7 +91668,7 @@
         "de" : { "stringUnit" : { "state" : "translated", "value" : "Standardmäßig ausgeblendet. Mit 2 Fingern doppeltippen (oder vom rechten Rand wischen) zum Ein-/Ausblenden und App-Wechsel." } },
         "it" : { "stringUnit" : { "state" : "translated", "value" : "Nascosto di default in app e giochi. Doppio tocco con 2 dita (o scorri dal bordo destro) per mostrare/nascondere e cambiare app." } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Oculto por padrão em apps e jogos. Toque duas vezes com 2 dedos (ou deslize da borda direita) para exibir/ocultar e trocar de app." } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Скрыт по умолчанию в играх и приложениях. Двойное касание 2 пальцами (или свайп от правого края) показывает и скрывает кнопку." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "В приложениях и играх кнопка скрыта. Дважды коснитесь экрана двумя пальцами, чтобы показать или скрыть её." } },
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "مخفي افتراضياً داخل التطبيقات والألعاب. انقر مرتين بإصبعين (أو اسحب من الحافة اليمنى) للإظهار أو الإخفاء والتبديل." } },
         "hi" : { "stringUnit" : { "state" : "translated", "value" : "ऐप्स और गेम्स में डिफ़ॉल्ट रूप से छिपा रहता है। दिखाने/छिपाने के लिए 2 अंगुलियों से डबल-टैप (या दाएँ किनारे से स्वाइप) करें।" } },
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Tersembunyi bawaan di aplikasi dan game. Ketuk 2x dengan 2 jari (atau usap tepi kanan) untuk menampilkan/menyembunyikan dan beralih aplikasi." } },
@@ -90754,7 +91720,7 @@
         "de" : { "stringUnit" : { "state" : "translated", "value" : "Vom rechten Rand wischen" } },
         "it" : { "stringUnit" : { "state" : "translated", "value" : "Scorrimento dal bordo destro" } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Deslizar da borda direita" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Свайп влево от правого края" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Смахнуть справа налево" } },
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "سحب من الحافة اليمنى" } },
         "hi" : { "stringUnit" : { "state" : "translated", "value" : "दाएँ किनारे से बाएँ स्वाइप" } },
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Usap Kiri dari Tepi Kanan" } },
@@ -90780,7 +91746,7 @@
         "de" : { "stringUnit" : { "state" : "translated", "value" : "2-Finger-Doppeltippen (Empf.)" } },
         "it" : { "stringUnit" : { "state" : "translated", "value" : "Doppio tocco a 2 dita (Cons.)" } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Toque duplo 2 dedos (Rec.)" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Двойное касание 2 пальцами (Рек.)" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Двойной тап двумя пальцами" } },
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "نقر مزدوج بإصبعين (موصى به)" } },
         "hi" : { "stringUnit" : { "state" : "translated", "value" : "2-उंगली डबल टैप (अनुशंसित)" } },
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Ketuk Ganda 2 Jari (Disarankan)" } },
@@ -90796,6 +91762,7 @@
     "lc.settings.floatingSwitcherTrigger.twoFingerHold" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ru" : {"stringUnit": {"state": "translated", "value": "Удерживать два пальца 0,35 с"}},
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Two-Finger Hold 0.35s (Easy)" } },
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "双指长按 0.35 秒（推荐·不累手）" } },
         "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "雙指長按 0.35 秒（推薦）" } },
@@ -90806,6 +91773,7 @@
     "lc.settings.floatingSwitcherTrigger.threeFingerTap" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ru" : {"stringUnit": {"state": "translated", "value": "Тап тремя пальцами"}},
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Three-Finger Single Tap" } },
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "三指轻点一下" } },
         "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "三指輕點一下" } },
@@ -90826,7 +91794,7 @@
         "de" : { "stringUnit" : { "state" : "translated", "value" : "Rechter Rand + 2-Finger-Doppeltippen" } },
         "it" : { "stringUnit" : { "state" : "translated", "value" : "Bordo destro + doppio tocco 2 dita" } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Borda direita + toque duplo 2 dedos" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Свайп от края + 2 пальца" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Смахивание справа и двойной тап двумя пальцами" } },
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "الحافة اليمنى + نقر مزدوج بإصبعين" } },
         "hi" : { "stringUnit" : { "state" : "translated", "value" : "दायाँ किनारा स्वाइप + 2-उंगली डबल टैप" } },
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Tepi Kanan + Ketuk Ganda 2 Jari" } },
@@ -90852,7 +91820,7 @@
         "de" : { "stringUnit" : { "state" : "translated", "value" : "Schwebende Schaltfläche beim Start anzeigen" } },
         "it" : { "stringUnit" : { "state" : "translated", "value" : "Mostra pulsante flottante all'avvio" } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Mostrar botão flutuante ao iniciar" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Показывать плавающую кнопку при запуске" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Показывать кнопку при запуске" } },
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "إظهار الزر العائم عند التشغيل" } },
         "hi" : { "stringUnit" : { "state" : "translated", "value" : "लॉन्च पर फ़्लोटिंग बटन दिखाएं" } },
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Tampilkan Tombol Mengambang saat Dibuka" } },
@@ -90878,7 +91846,7 @@
         "de" : { "stringUnit" : { "state" : "translated", "value" : "Zeigt die schwebende Schaltfläche beim App-Start automatisch an. Die gewählte Geste blendet sie weiterhin ein oder aus." } },
         "it" : { "stringUnit" : { "state" : "translated", "value" : "Mostra automaticamente il pulsante flottante all'avvio. Il gesto scelto continua a mostrarlo o nasconderlo." } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Mostra automaticamente o botão flutuante ao abrir um app. O gesto escolhido continua ocultando ou exibindo." } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Автоматически показывает кнопку при входе. Выбранный жест по-прежнему скрывает или показывает её в любой момент." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "При запуске приложения появится кнопка. Её можно скрыть выбранным жестом." } },
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "إظهار الزر العائم تلقائياً عند فتح التطبيق. يظل الإيماء المختار قادراً على إخفائه وإظهاره." } },
         "hi" : { "stringUnit" : { "state" : "translated", "value" : "ऐप खुलने पर फ़्लोटिंग बटन अपने-आप दिखाएं। आपका चुना हुआ जेस्चर अभी भी इसे छिपा/दिखा सकता है।" } },
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Tampilkan tombol mengambang otomatis saat membuka aplikasi. Gestur yang dipilih tetap dapat menyembunyikan/menampilkannya." } },

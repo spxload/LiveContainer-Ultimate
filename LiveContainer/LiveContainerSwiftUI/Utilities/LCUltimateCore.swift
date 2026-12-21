@@ -382,9 +382,9 @@ struct LCPairingFileStatus {
         if !isValidPlist { return "文件已损毁（非有效 Plist）".loc }
         switch kind {
         case .remotePairing:
-            return "有效 · RemotePairing（来源：\(sourceLabel)）"
+            return "有效 · RemotePairing（来源：%@）".localizeWithFormat(sourceLabel)
         case .dual:
-            return "有效 · 双格式（来源：\(sourceLabel)）"
+            return "有效 · 双格式（来源：%@）".localizeWithFormat(sourceLabel)
         case .lockdown:
             return "旧版 Lockdown 格式（StikJIT 2.0.1 需 RemotePairing，请用下方本机自配对）".loc
         case .unknown:
@@ -497,16 +497,16 @@ enum LCPairingFileManager {
     private static func allSideStoreCandidates() -> [(url: URL, label: String)] {
         let fm = FileManager.default
         var list: [(URL, String)] = [
-            (sideStoreRemoteRPURL, "内置 SideStore (RemoteRP)"),
-            (sideStorePairingURL, "内置 SideStore (ALTPairingFile)"),
-            (sideStoreLockdownURL, "内置 SideStore (Lockdown)"),
+            (sideStoreRemoteRPURL, "内置 SideStore (RemoteRP)".loc),
+            (sideStorePairingURL, "内置 SideStore (ALTPairingFile)".loc),
+            (sideStoreLockdownURL, "内置 SideStore (Lockdown)".loc),
         ]
         if let items = try? fm.contentsOfDirectory(atPath: sideStoreDocsDir.path) {
             for name in items.sorted() {
                 if name.hasSuffix("_RPPairing.plist") || name.hasSuffix(".mobiledevicepairing") {
                     let url = sideStoreDocsDir.appendingPathComponent(name)
                     if !list.contains(where: { $0.0.path == url.path }) {
-                        list.append((url, "内置 SideStore (\(name))"))
+                        list.append((url, "内置 SideStore (%@)".localizeWithFormat(name)))
                     }
                 }
             }
@@ -945,11 +945,11 @@ struct LCLoopbackProbeResult {
 
         switch source {
         case "proxy_loopback":
-            return ipPart.isEmpty ? "代理本地回环已通（\(protocolSummary)）" : "代理本地回环已通（\(ipPart)，\(protocolSummary)）"
+            return ipPart.isEmpty ? "代理本地回环已通（%@）".localizeWithFormat(protocolSummary) : "代理本地回环已通（%@，%@）".localizeWithFormat(ipPart, protocolSummary)
         case "localdevvpn":
-            return ipPart.isEmpty ? "LocalDevVPN 已连接（\(protocolSummary)）" : "LocalDevVPN 已连接（\(ipPart)，\(protocolSummary)）"
+            return ipPart.isEmpty ? "LocalDevVPN 已连接（%@）".localizeWithFormat(protocolSummary) : "LocalDevVPN 已连接（%@，%@）".localizeWithFormat(ipPart, protocolSummary)
         case "other_vpn_no_loopback":
-            return ipPart.isEmpty ? "检测到代理/VPN，但 10.7.0.1 回环未通".loc : "检测到代理/VPN（\(ipPart)），但 10.7.0.1 回环未通"
+            return ipPart.isEmpty ? "检测到代理/VPN，但 10.7.0.1 回环未通".loc : "检测到代理/VPN（%@），但 10.7.0.1 回环未通".localizeWithFormat(ipPart)
         default:
             return "未检测到 10.7.0.1 本地回环".loc
         }
@@ -1090,7 +1090,7 @@ final class LCLocalDevVPNCoordinator: ObservableObject {
         pendingFromShortcut = false
         pendingSideStoreURL = resumeSideStoreURL
         pendingResumeMessage = resumeSideStoreURL.isEmpty
-            ? "等待 LocalDevVPN 连接完成后立即打开内置 SideStore..."
+            ? "等待 LocalDevVPN 连接完成后立即打开内置 SideStore...".loc
             : "等待 LocalDevVPN 连接完成后自动进入 SideStore 并一键刷新...".loc
         UIApplication.shared.open(url)
         return true
@@ -1108,7 +1108,7 @@ final class LCLocalDevVPNCoordinator: ObservableObject {
         if let resumeClassicMode {
             pendingClassicMode = resumeClassicMode
             pendingFromShortcut = true
-            pendingResumeMessage = "已触发快捷指令「\(customName ?? LCCellularJITSettings.shortcutName)」，等待飞行模式 + LocalDevVPN 回调启动游戏..."
+            pendingResumeMessage = "已触发快捷指令「%@」，等待飞行模式 + LocalDevVPN 回调启动游戏...".localizeWithFormat(customName ?? LCCellularJITSettings.shortcutName)
         }
         UIApplication.shared.open(url)
         return true
@@ -1125,7 +1125,7 @@ final class LCLocalDevVPNCoordinator: ObservableObject {
         pendingClassicMode = nil
         pendingSideStoreURL = resumeSideStoreURL
         pendingFromShortcut = true
-        pendingResumeMessage = "已触发快捷指令「\(customName ?? LCCellularJITSettings.shortcutName)」，等待飞行模式回环就绪后进入 SideStore..."
+        pendingResumeMessage = "已触发快捷指令「%@」，等待飞行模式回环就绪后进入 SideStore...".localizeWithFormat(customName ?? LCCellularJITSettings.shortcutName)
         UIApplication.shared.open(url)
         return true
     }
@@ -1165,7 +1165,7 @@ final class LCLocalDevVPNCoordinator: ObservableObject {
                 self.executePendingLaunchNow()
             } else if self.pendingFromShortcut {
                 let targetName = LCCellularJITSettings.shortcutName
-                self.pendingResumeMessage = "快捷指令「\(targetName)」已返回，但 10.7.0.1 本地回环暂未连通，请确认快捷指令已开启飞行模式并连接 LocalDevVPN。"
+                self.pendingResumeMessage = "快捷指令「%@」已返回，但 10.7.0.1 本地回环暂未连通，请确认快捷指令已开启飞行模式并连接 LocalDevVPN。".localizeWithFormat(targetName)
             }
         }
     }

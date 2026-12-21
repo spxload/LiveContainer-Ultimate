@@ -33,6 +33,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Validate Russian localization
+        run: python3 scripts/validate_ru_localization.py
+
       - name: Setup Xcode 27.2
         uses: maxim-lobanov/setup-xcode@v1.6.0
         with:

@@ -257,12 +257,12 @@ struct LCPerformanceJITCenterView: View {
                             self.snapshot = fresh
                             self.presentInfo(
                                 title: "权限与内存核对完成".loc,
-                                message: "物理内存：\(LCUltimateDiagnosticSnapshot.formatBytes(fresh.physicalMemoryBytes))\n"
-                                    + "当前占用：\(LCUltimateDiagnosticSnapshot.formatBytes(fresh.footprintBytes))\n"
-                                    + "剩余可用：\(LCUltimateDiagnosticSnapshot.formatBytes(fresh.availableMemoryBytes))\n"
-                                    + "Increased Memory Limit：签名=\(fresh.signedIncreasedMemory ? "有".loc : "无".loc) / 描述文件=\(self.profileBoolText(fresh.profileIncreasedMemory))\n"
-                                    + "Extended Virtual Addressing：签名=\(fresh.signedExtendedVA ? "有".loc : "无".loc) / 描述文件=\(self.profileBoolText(fresh.profileExtendedVA))\n"
-                                    + "Increased Debugging Memory：签名=\(fresh.signedIncreasedDebugMemory ? "有".loc : "无".loc) / 描述文件=\(self.profileBoolText(fresh.profileIncreasedDebugMemory))"
+                                message: "物理内存：%@\n".localizeWithFormat(String(describing: LCUltimateDiagnosticSnapshot.formatBytes(fresh.physicalMemoryBytes)))
+                                    + "当前占用：%@\n".localizeWithFormat(String(describing: LCUltimateDiagnosticSnapshot.formatBytes(fresh.footprintBytes)))
+                                    + "剩余可用：%@\n".localizeWithFormat(String(describing: LCUltimateDiagnosticSnapshot.formatBytes(fresh.availableMemoryBytes)))
+                                    + "Increased Memory Limit：签名=%@ / 描述文件=%@\n".localizeWithFormat(String(describing: fresh.signedIncreasedMemory ? "有".loc : "无".loc), String(describing: self.profileBoolText(fresh.profileIncreasedMemory)))
+                                    + "Extended Virtual Addressing：签名=%@ / 描述文件=%@\n".localizeWithFormat(String(describing: fresh.signedExtendedVA ? "有".loc : "无".loc), String(describing: self.profileBoolText(fresh.profileExtendedVA)))
+                                    + "Increased Debugging Memory：签名=%@ / 描述文件=%@".localizeWithFormat(String(describing: fresh.signedIncreasedDebugMemory ? "有".loc : "无".loc), String(describing: self.profileBoolText(fresh.profileIncreasedDebugMemory)))
                             )
                         }
                     }
@@ -322,7 +322,7 @@ struct LCPerformanceJITCenterView: View {
                     refreshSnapshotAsync()
                     presentInfo(
                         title: "缓存已清理".loc,
-                        message: "清理前内存占用：\(LCUltimateDiagnosticSnapshot.formatBytes(result.beforeBytes))\n清理后内存占用：\(LCUltimateDiagnosticSnapshot.formatBytes(result.afterBytes))\n（仅清理启动器图片/网络缓存与临时文件，不触碰游戏存档与模组。）"
+                        message: "清理前内存占用：%@\n清理后内存占用：%@\n（仅清理启动器图片/网络缓存与临时文件，不触碰游戏存档与模组。）".localizeWithFormat(String(describing: LCUltimateDiagnosticSnapshot.formatBytes(result.beforeBytes)), String(describing: LCUltimateDiagnosticSnapshot.formatBytes(result.afterBytes)))
                     )
                 }
 
@@ -415,8 +415,8 @@ struct LCPerformanceJITCenterView: View {
     private var gameModeSummary: String {
         let ok = snapshot.lsSupportsGameMode && snapshot.gcSupportsGameMode && snapshot.appCategoryType == "public.app-category.games"
         return ok
-            ? "已配置 (LS+GC=true, games)"
-            : "部分缺失 (LS=\(snapshot.lsSupportsGameMode), GC=\(snapshot.gcSupportsGameMode), cat=\(snapshot.appCategoryType))"
+            ? "已配置 (LS+GC=true, games)".loc
+            : "部分缺失 (LS=%@, GC=%@, cat=%@)".localizeWithFormat(String(describing: snapshot.lsSupportsGameMode), String(describing: snapshot.gcSupportsGameMode), String(describing: snapshot.appCategoryType))
     }
 
     private var proMotionSummary: String {
@@ -441,9 +441,9 @@ struct LCPerformanceJITCenterView: View {
             return probe.summaryText
         }
         if snapshot.localDevVPNInstalled {
-            return "\(probe.summaryText)（LocalDevVPN 已安装可兜底）"
+            return "%@（LocalDevVPN 已安装可兜底）".localizeWithFormat(String(describing: probe.summaryText))
         }
-        return "\(probe.summaryText)（未安装 LocalDevVPN）"
+        return "%@（未安装 LocalDevVPN）".localizeWithFormat(String(describing: probe.summaryText))
     }
 
     private func triggerOneTapSideStoreRefresh() {
@@ -470,11 +470,11 @@ struct LCPerformanceJITCenterView: View {
         if let mounted = snapshot.lastJITDDIMounted {
             mountPart = mounted ? "已挂载".loc : "未挂载".loc
         } else {
-            mountPart = "未检测"
+            mountPart = "未检测".loc
         }
         let suiteTag = snapshot.ddiUsesCryptex ? "Cryptex" : "Personalized"
         let bundledTag = snapshot.ddiBundledAvailable ? "内置可用".loc : "无内置包".loc
-        return "\(mountPart) · 缓存 \(snapshot.ddiCachedFilesCount)/\(snapshot.ddiRequiredFilesCount)（\(suiteTag) · \(bundledTag)）"
+        return "%@ · 缓存 %@/%@（%@ · %@）".localizeWithFormat(String(describing: mountPart), String(describing: snapshot.ddiCachedFilesCount), String(describing: snapshot.ddiRequiredFilesCount), String(describing: suiteTag), String(describing: bundledTag))
     }
 
     private var lastResultSummary: String {
@@ -554,12 +554,12 @@ struct LCPerformanceJITCenterView: View {
                         if readiness == "ready" || ok {
                             self.presentInfo(
                                 title: "内置 StikJIT 环境就绪".loc,
-                                message: "10.7.0.1 本地回环连通正常（\(fresh.loopbackProbe.summaryText)），DDI 已挂载。\nTXM/SPTM 状态：\(txm)\nStikJIT 版本：\(LCEditionInfo.stikJITVersion)"
+                                message: "10.7.0.1 本地回环连通正常（%@），DDI 已挂载。\nTXM/SPTM 状态：%@\nStikJIT 版本：%@".localizeWithFormat(String(describing: fresh.loopbackProbe.summaryText), String(describing: txm), String(describing: LCEditionInfo.stikJITVersion))
                             )
                         } else if readiness == "unreachable" {
                             self.presentInfo(
                                 title: "设备暂不可达 (Unreachable)".loc,
-                                message: "未能连接到 10.7.0.1 RSD 隧道：\n\(reason)\n\n请确认代理本地回环（10.7.0.1）或 LocalDevVPN 已开启，且系统已开启开发者模式。"
+                                message: "未能连接到 10.7.0.1 RSD 隧道：\n%@\n\n请确认代理本地回环（10.7.0.1）或 LocalDevVPN 已开启，且系统已开启开发者模式。".localizeWithFormat(String(describing: reason))
                             )
                         } else {
                             self.presentInfo(
@@ -581,7 +581,7 @@ struct LCPerformanceJITCenterView: View {
                             self.ddiSourceMode = .online
                             self.presentInfo(
                                 title: "在线 DDI 下载完成".loc,
-                                message: "已从 GitHub 下载并写入当前系统对应的最新 DDI（本地缓存 \(fresh.ddiCachedFilesCount)/\(fresh.ddiRequiredFilesCount) 个文件），来源模式已切换为「在线下载」。\n\n如需切回离线包，随时可点击「使用 / 恢复内置离线 DDI」。"
+                                message: "已从 GitHub 下载并写入当前系统对应的最新 DDI（本地缓存 %@/%@ 个文件），来源模式已切换为「在线下载」。\n\n如需切回离线包，随时可点击「使用 / 恢复内置离线 DDI」。".localizeWithFormat(String(describing: fresh.ddiCachedFilesCount), String(describing: fresh.ddiRequiredFilesCount))
                             )
                         } else {
                             self.presentInfo(
@@ -626,7 +626,7 @@ struct LCPerformanceJITCenterView: View {
                             let count = (res["fileCount"] as? Int) ?? fresh.ddiCachedFilesCount
                             self.presentInfo(
                                 title: "内置离线 DDI 已就绪".loc,
-                                message: "已将安装包自带的 \(suite)（\(count) 个文件）写入本地缓存并同步给内置 StikJIT / StikDebug，无需从 GitHub 下载。\n\n注：重启设备后首次挂载 DDI 时，iOS 仍会向苹果官方 TSS 服务器请求几 KB 的一次性签名票据。"
+                                message: "已将安装包自带的 %@（%@ 个文件）写入本地缓存并同步给内置 StikJIT / StikDebug，无需从 GitHub 下载。\n\n注：重启设备后首次挂载 DDI 时，iOS 仍会向苹果官方 TSS 服务器请求几 KB 的一次性签名票据。".localizeWithFormat(String(describing: suite), String(describing: count))
                             )
                         } else {
                             let err = (res["error"] as? String) ?? "未知错误"
@@ -708,7 +708,7 @@ struct LCJITScriptsManagerView: View {
         if raw == "/maciOS.js" {
             return "内置：maciOS.js".loc
         }
-        return "自定义脚本（Base64，\(raw.count) 字符）"
+        return "自定义脚本（Base64，%@ 字符）".localizeWithFormat(String(describing: raw.count))
     }
 }
 
@@ -975,7 +975,7 @@ struct LCOnDevicePairingView: View {
                         .font(.headline)
                 }
                 Text(port > 0
-                    ? "监听端口：\(port)（已发布 _remotepairing-pairable-host._tcp）\n请现在前往系统「设置 -> 隐私与安全性 -> 开发者模式」点击「与 LiveContainer 配对」。"
+                    ? "监听端口：%@（已发布 _remotepairing-pairable-host._tcp）\n请现在前往系统「设置 -> 隐私与安全性 -> 开发者模式」点击「与 LiveContainer 配对」。".localizeWithFormat(String(describing: port))
                     : "正在初始化本机监听端口，请稍候...".loc)
                     .font(.caption)
                     .foregroundColor(.secondary)
@@ -1019,7 +1019,7 @@ struct LCOnDevicePairingView: View {
                 Label("本机无线自配对成功！".loc, systemImage: "checkmark.seal.fill")
                     .font(.headline)
                     .foregroundColor(.green)
-                Text("设备：\(info.deviceName) (\(info.deviceModel))")
+                Text("设备：%@ (%@)".localizeWithFormat(String(describing: info.deviceName), String(describing: info.deviceModel)))
                     .font(.subheadline)
                 Text(info.syncedSideStore
                     ? "已自动保存为 RemotePairing 文件至内置 StikJIT，并同步至内置 SideStore。"
@@ -1225,7 +1225,7 @@ struct LCLoopbackProxyGuideView: View {
                     probeRow(
                         title: "活动隧道网卡 / 路由 IP".loc,
                         value: probe.interfaceName.isEmpty && probe.localIP.isEmpty
-                            ? "未检测到 utun"
+                            ? "未检测到 utun".loc
                             : "\(probe.interfaceName.isEmpty ? "utun" : probe.interfaceName) / \(probe.localIP.isEmpty ? "未知".loc : probe.localIP)",
                         ok: probe.anyUtunActive || probe.isReachable
                     )
@@ -1237,7 +1237,7 @@ struct LCLoopbackProxyGuideView: View {
                     probeRow(
                         title: "TCP 10.7.0.1 本地回环".loc,
                         value: probe.tcpLockdownOK
-                            ? "实测闭环 + lockdownd 握手成功"
+                            ? "实测闭环 + lockdownd 握手成功".loc
                             : (probe.tcpSelfEchoOK ? "实测 TCP 闭环通过 (零误报)".loc : "未响应".loc),
                         ok: probe.tcpOK
                     )
@@ -1883,7 +1883,7 @@ struct LCCellularAirplaneShortcutView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("方案 A（3 步极简·推荐）：先切飞行模式 → 再连 LocalDevVPN 秒回调".loc)
                         .font(.subheadline.bold())
-                    Text("在系统「快捷指令」新建一条指令，命名为「\(effectiveShortcutName)」，依次添加以下 3 个动作：")
+                    Text("在系统「快捷指令」新建一条指令，命名为「%@」，依次添加以下 3 个动作：".localizeWithFormat(String(describing: effectiveShortcutName)))
                         .font(.caption)
                         .foregroundColor(.secondary)
                     Text("1.「设定飞行模式」→ 将飞行模式设为【打开】".loc)

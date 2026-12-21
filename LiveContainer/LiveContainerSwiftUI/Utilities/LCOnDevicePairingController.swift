@@ -472,12 +472,12 @@ final class LCOnDevicePairingController: ObservableObject {
         phase = .showPin(pin)
         if #available(iOS 26.0, *), let task = bgTaskObject as? BGContinuedProcessingTask {
             task.progress.completedUnitCount = 50
-            task.updateTitle("LiveContainer 配对码：\(pin)", subtitle: "请在开发者模式配对弹窗中输入 \(pin)")
+            task.updateTitle("LiveContainer 配对码：%@".localizeWithFormat(pin), subtitle: "请在开发者模式配对弹窗中输入 %@".localizeWithFormat(pin))
         }
         notify(
             id: "lc.selfpair.pin",
-            title: "LiveContainer 配对验证码：\(pin)",
-            body: "请在系统设置 › 开发者模式中输入 6 位验证码：\(pin)"
+            title: "LiveContainer 配对验证码：%@".localizeWithFormat(pin),
+            body: "请在系统设置 › 开发者模式中输入 6 位验证码：%@".localizeWithFormat(pin)
         )
     }
 
