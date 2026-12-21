@@ -1,4 +1,5 @@
 # LiveContainer 3.8.15 Ultimate（三合一增强版）
+[Русская инструкция](README.ru.md)
 
 <p align="center">
   <strong>LiveContainer 3.8.15 + 完整中文汉化补丁版 SideStore 0.7.0 + 内置 StikDebug 3.3.0 / StikJIT 2.0.1 三合一单槽位增强版</strong>
