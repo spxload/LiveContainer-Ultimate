@@ -28,7 +28,7 @@ concurrency:
 jobs:
   build-ultimate:
     name: Build SideStore + StikPairFFI + LiveContainer 3.8.15 (Ultimate + ThemeMod)
-    runs-on: macos-26
+    runs-on: macos-26-intel
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -44,8 +44,8 @@ jobs:
       - name: Install build tools (ldid & dylibify)
         run: |
           brew install ldid
-          curl -fsSL -o dylibify https://github.com/LiveContainer/dylibify/releases/download/1.0/dylibify
-          chmod +x dylibify
+          curl -fsSL -o "$RUNNER_TEMP/dylibify.m" https://raw.githubusercontent.com/LiveContainer/dylibify/5daf713df9fb07724510490c88aa8e00061be14a/main.m
+          clang "$RUNNER_TEMP/dylibify.m" -framework Foundation -fobjc-arc -o dylibify
 
       - name: Check cached patched SideStore IPA
         id: ss-ipa-cache
