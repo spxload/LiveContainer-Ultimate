@@ -39,7 +39,7 @@ def verify_ipa(path: str, edition: str) -> None:
         assert info["CFBundleIdentifier"] == "com.kdt.livecontainer", f"Unexpected Bundle ID: {info['CFBundleIdentifier']}"
         assert info["CFBundleShortVersionString"] == "3.8.18", f"Unexpected version: {info['CFBundleShortVersionString']}"
         sdk_name = info.get("DTSDKName", "")
-        assert re.fullmatch(r"iphoneos27(?:\.\d+)?", sdk_name), f"iPhone Duo build requires iPhoneOS 27.x SDK, got {sdk_name!r}"
+        assert re.fullmatch(r"iphoneos26(?:\.\d+)?", sdk_name), f"RU compatibility build requires iPhoneOS 26.x SDK, got {sdk_name!r}"
         assert b"NexSideloading" in z.read("Payload/LiveContainer.app/iRAM-Plus-LICENSE.txt")
         ss = z.read("Payload/LiveContainer.app/Frameworks/SideStoreApp.framework/SideStore")
         # Short Swift strings can be inline immediates rather than contiguous
