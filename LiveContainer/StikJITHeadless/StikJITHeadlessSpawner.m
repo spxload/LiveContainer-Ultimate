@@ -220,7 +220,8 @@ static NSDictionary *LCReadProvisioningProfileEntitlements(NSString **profileSta
 // Verifies UDP loopback to 10.7.0.1 using an unconnected listener + separate sender.
 // Works for BOTH L3 IP-swap TUNs (LocalDevVPN, Surge/Loon/Shadowrocket reflect) AND
 // L4 UDP-forwarding proxy loopbacks (Stash / Mihomo / Karing) with zero false positives.
-static BOOL LCTestLocalDevVPNLoopback(const uint32_t *utunAddrs, size_t addrCount, int timeoutMs, NSString **routeLocalIPOut) {
+static BOOL LCTestLocalDevVPNLoopback(const uint32_t *utunAddrs, size_t addrCount, int timeoutMs, NSString **routeLocalIPOut, NSMutableDictionary *trace) {
+    trace[@"stage"] = @"socket";
     (void)utunAddrs;
     (void)addrCount;
 
@@ -250,6 +251,7 @@ static BOOL LCTestLocalDevVPNLoopback(const uint32_t *utunAddrs, size_t addrCoun
         peer.sin_port = bindAddr.sin_port;
         if (inet_pton(AF_INET, "10.7.0.1", &peer.sin_addr) != 1) break;
 
+        trace[@"stage"] = @"connect";
         if (connect(sendFD, (struct sockaddr *)&peer, sizeof(peer)) != 0) break;
 
         struct sockaddr_in local = {0};
@@ -263,15 +265,27 @@ static BOOL LCTestLocalDevVPNLoopback(const uint32_t *utunAddrs, size_t addrCoun
 
         uint8_t nonce[16];
         arc4random_buf(nonce, sizeof(nonce));
+        trace[@"stage"] = @"send";
         ssize_t sent = send(sendFD, nonce, sizeof(nonce), MSG_DONTWAIT);
         if (sent != (ssize_t)sizeof(nonce)) break;
 
         struct pollfd pfd = { .fd = recvFD, .events = POLLIN, .revents = 0 };
+        trace[@"stage"] = @"return";
         int pollRes = poll(&pfd, 1, timeoutMs);
         if (pollRes <= 0 || !(pfd.revents & POLLIN)) break;
 
         uint8_t buf[64];
-        ssize_t recvd = recv(recvFD, buf, sizeof(buf), MSG_DONTWAIT);
+        struct sockaddr_in sender = {0};
+        socklen_t senderLen = sizeof(sender);
+        ssize_t recvd = recvfrom(recvFD, buf, sizeof(buf), MSG_DONTWAIT,
+                                 (struct sockaddr *)&sender, &senderLen);
+        if (recvd >= 0) {
+            trace[@"stage"] = @"mismatch";
+            char address[INET_ADDRSTRLEN];
+            if (inet_ntop(AF_INET, &sender.sin_addr, address, sizeof(address))) {
+                trace[@"peer"] = [NSString stringWithUTF8String:address];
+            }
+        }
         if (recvd == (ssize_t)sizeof(nonce) && memcmp(buf, nonce, sizeof(nonce)) == 0) {
             ok = YES;
         }
@@ -288,7 +302,8 @@ static BOOL LCTestLocalDevVPNLoopback(const uint32_t *utunAddrs, size_t addrCoun
 // Zero false positives (fake proxy TUNs can never deliver our nonce to our own listener)
 // and detects Stash built-in loopback, Surge/Loon/Shadowrocket reflect, ClashMi/Karing,
 // and LocalDevVPN even when lockdownd:62078 is cold or unused on iOS 27 RemotePairing.
-static BOOL LCTestTCPLoopbackSelfEcho(int timeoutMs, NSString **routeLocalIPOut) {
+static BOOL LCTestTCPLoopbackSelfEcho(int timeoutMs, NSString **routeLocalIPOut, NSMutableDictionary *trace) {
+    trace[@"stage"] = @"socket";
     int listenFD = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
     if (listenFD < 0) return NO;
     int clientFD = -1;
@@ -324,6 +339,7 @@ static BOOL LCTestTCPLoopbackSelfEcho(int timeoutMs, NSString **routeLocalIPOut)
         peer.sin_port = laddr.sin_port;
         if (inet_pton(AF_INET, "10.7.0.1", &peer.sin_addr) != 1) break;
 
+        trace[@"stage"] = @"connect";
         int cres = connect(clientFD, (struct sockaddr *)&peer, sizeof(peer));
         if (cres != 0 && errno != EINPROGRESS) break;
 
@@ -388,9 +404,11 @@ static BOOL LCTestTCPLoopbackSelfEcho(int timeoutMs, NSString **routeLocalIPOut)
                     }
                 }
                 if (clientConnected && sentBytes < sizeof(nonce)) {
+                    if (acceptedFD < 0) trace[@"stage"] = @"send";
                     ssize_t n = send(clientFD, nonce + sentBytes, sizeof(nonce) - sentBytes, MSG_DONTWAIT);
                     if (n > 0) {
                         sentBytes += (size_t)n;
+                        if (sentBytes == sizeof(nonce) && acceptedFD < 0) trace[@"stage"] = @"return";
                     } else if (n < 0 && errno != EAGAIN && errno != EWOULDBLOCK) {
                         break;
                     }
@@ -402,6 +420,11 @@ static BOOL LCTestTCPLoopbackSelfEcho(int timeoutMs, NSString **routeLocalIPOut)
                 socklen_t fromLen = sizeof(fromAddr);
                 acceptedFD = accept(listenFD, (struct sockaddr *)&fromAddr, &fromLen);
                 if (acceptedFD >= 0) {
+                    trace[@"stage"] = @"incomplete";
+                    char address[INET_ADDRSTRLEN];
+                    if (inet_ntop(AF_INET, &fromAddr.sin_addr, address, sizeof(address))) {
+                        trace[@"peer"] = [NSString stringWithUTF8String:address];
+                    }
                     int aflags = fcntl(acceptedFD, F_GETFL, 0);
                     if (aflags >= 0) fcntl(acceptedFD, F_SETFL, aflags | O_NONBLOCK);
                 }
@@ -412,6 +435,7 @@ static BOOL LCTestTCPLoopbackSelfEcho(int timeoutMs, NSString **routeLocalIPOut)
                 if (n > 0) {
                     recvBytes += (size_t)n;
                     if (recvBytes == sizeof(nonce)) {
+                        trace[@"stage"] = @"mismatch";
                         if (memcmp(recvBuf, nonce, sizeof(nonce)) == 0) {
                             ok = YES;
                         }
@@ -433,7 +457,8 @@ static BOOL LCTestTCPLoopbackSelfEcho(int timeoutMs, NSString **routeLocalIPOut)
 // Verifies TCP-level local loopback (e.g. proxy clients forwarding 10.7.0.1 TCP to the local device)
 // by performing an unencrypted lockdownd QueryType handshake on 10.7.0.1:62078.
 // Prevents false positives from proxy TUNs that accept TCP locally without actually looping back.
-static BOOL LCTestTCPRealLockdownLoopback(int timeoutMs, NSString **routeLocalIPOut) {
+static BOOL LCTestTCPRealLockdownLoopback(int timeoutMs, NSString **routeLocalIPOut, NSMutableDictionary *trace) {
+    trace[@"stage"] = @"socket";
     int fd = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
     if (fd < 0) return NO;
 
@@ -452,6 +477,7 @@ static BOOL LCTestTCPRealLockdownLoopback(int timeoutMs, NSString **routeLocalIP
         peer.sin_port = htons(62078);
         if (inet_pton(AF_INET, "10.7.0.1", &peer.sin_addr) != 1) break;
 
+        trace[@"stage"] = @"connect";
         int cres = connect(fd, (struct sockaddr *)&peer, sizeof(peer));
         if (cres != 0) {
             if (errno != EINPROGRESS) break;
@@ -471,6 +497,7 @@ static BOOL LCTestTCPRealLockdownLoopback(int timeoutMs, NSString **routeLocalIP
             }
         }
 
+        trace[@"stage"] = @"send";
         static const char kQueryPlist[] =
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
             "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">"
@@ -495,6 +522,7 @@ static BOOL LCTestTCPRealLockdownLoopback(int timeoutMs, NSString **routeLocalIP
         }
         if (totalSent != totalToSend) break;
 
+        trace[@"stage"] = @"query";
         uint8_t resp[1024];
         size_t totalRead = 0;
         uint32_t expectedTotal = 0;
@@ -517,6 +545,7 @@ static BOOL LCTestTCPRealLockdownLoopback(int timeoutMs, NSString **routeLocalIP
             if (expectedTotal > 0 && totalRead >= expectedTotal) break;
             remainingMs -= 40;
         }
+        if (totalRead > 0) trace[@"stage"] = @"invalid";
         if (totalRead > 4) {
             resp[totalRead] = '\0';
             if (strstr((const char *)(resp + 4), "com.apple.mobile.lockdown") != NULL) {
@@ -617,19 +646,25 @@ static NSDictionary *LCDetectLocalDevVPNInterface(void) {
 
     // 1. Fast UDP unconnected nonce echo probe (<2ms on LocalDevVPN, L3 reflect & L4 UDP loopbacks).
     NSString *routeLocalIP = nil;
-    BOOL udpOK = LCTestLocalDevVPNLoopback(utunAddrs, utunAddrCount, 200, &routeLocalIP);
+    NSMutableDictionary *udpTrace = [NSMutableDictionary dictionary];
+    BOOL udpOK = LCTestLocalDevVPNLoopback(utunAddrs, utunAddrCount, 200, &routeLocalIP, udpTrace);
+    if (udpOK) udpTrace[@"stage"] = @"passed";
 
     // 2. TCP self-listener cryptographic nonce echo (catches Stash built-in loopback, Surge/Loon/Shadowrocket
     //    reflect, ClashMi/Karing, and LocalDevVPN with zero false positives even when lockdownd:62078 is unused).
     NSString *tcpSelfRouteIP = nil;
-    BOOL tcpSelfOK = LCTestTCPLoopbackSelfEcho(700, &tcpSelfRouteIP);
+    NSMutableDictionary *tcpTrace = [NSMutableDictionary dictionary];
+    BOOL tcpSelfOK = LCTestTCPLoopbackSelfEcho(700, &tcpSelfRouteIP, tcpTrace);
+    if (tcpSelfOK) tcpTrace[@"stage"] = @"passed";
     if (routeLocalIP.length == 0 && tcpSelfRouteIP.length > 0) {
         routeLocalIP = tcpSelfRouteIP;
     }
 
     // 3. TCP lockdownd QueryType handshake probe (secondary verification for lockdownd-only forwarders).
     NSString *tcpLockdownRouteIP = nil;
-    BOOL tcpLockdownOK = LCTestTCPRealLockdownLoopback((udpOK || tcpSelfOK) ? 240 : 650, &tcpLockdownRouteIP);
+    NSMutableDictionary *lockdownTrace = [NSMutableDictionary dictionary];
+    BOOL tcpLockdownOK = LCTestTCPRealLockdownLoopback((udpOK || tcpSelfOK) ? 240 : 650, &tcpLockdownRouteIP, lockdownTrace);
+    if (tcpLockdownOK) lockdownTrace[@"stage"] = @"passed";
     if (routeLocalIP.length == 0 && tcpLockdownRouteIP.length > 0) {
         routeLocalIP = tcpLockdownRouteIP;
     }
@@ -659,6 +694,9 @@ static NSDictionary *LCDetectLocalDevVPNInterface(void) {
     return @{
         @"localDevVPNActive": @(loopbackOK),
         @"loopbackVerified": @(loopbackOK),
+        @"udpTrace": [udpTrace copy],
+        @"tcpTrace": [tcpTrace copy],
+        @"lockdownTrace": [lockdownTrace copy],
         @"udpLoopbackVerified": @(udpOK),
         @"tcpSelfEchoVerified": @(tcpSelfOK),
         @"tcpLockdownVerified": @(tcpLockdownOK),

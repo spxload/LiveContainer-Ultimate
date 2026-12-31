@@ -1106,6 +1106,71 @@ struct LCLoopbackProxyGuideView: View {
     @AppStorage(LCCellularJITSettings.autoAirplaneKey, store: LCUtils.appGroupUserDefault)
     private var cellularAutoAirplaneJIT = false
 
+    @State private var pairingEvidence: LCPairingEvidence?
+    @State private var directEvidence: LCDirectEvidence?
+    @State private var checkingDevice = false
+    @State private var deviceStatus: String?
+    @State private var deviceOK = false
+
+    private func checkDevice() {
+        guard !checkingDevice && !isProbing else { return }
+        checkingDevice = true
+        let path = LCPath.docPath.path
+        DispatchQueue.global(qos: .userInitiated).async {
+            let result = NSExtension.runStikJITUtilityOperation("checkDDI", docPath: path, timeout: 5.0) as? [String: Any]
+            let ok = result?["success"] as? Bool == true
+            let mounted = result?["ddiMounted"] as? Bool
+            let missing = result?["pairingSource"] as? String == "none"
+            let reason = ((result?["reason"] as? String) ?? (result?["error"] as? String) ?? "").lowercased()
+            let key: String
+            if ok {
+                key = mounted == nil ? "diag.deviceOK" : (mounted == true ? "diag.mounted" : "diag.unmounted")
+            } else if missing { key = "diag.noFile" }
+            else if reason.contains("timeout") || reason.contains("timed out") { key = "diag.timeout" }
+            else if reason.contains("pairing") { key = "diag.pairError" }
+            else { key = "diag.deviceFailed" }
+            DispatchQueue.main.async {
+                deviceStatus = key.loc
+                deviceOK = ok
+                checkingDevice = false
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var deviceDiagnostics: some View {
+        Section {
+            if let evidence = pairingEvidence {
+                probeRow(title: "RemotePairing", value: evidence.label(evidence.remote), ok: nil)
+                probeRow(title: "Classic Lockdown", value: evidence.label(evidence.classic), ok: nil)
+            }
+            if checkingDevice {
+                ProgressView()
+            } else if let status = deviceStatus {
+                probeRow(title: "StikJIT · DDI", value: status, ok: deviceOK)
+            }
+            Button("diag.check".loc) { checkDevice() }
+                .disabled(isProbing || checkingDevice)
+        } header: {
+            Text("diag.device".loc)
+        } footer: {
+            Text("diag.deviceHint".loc)
+        }
+        Section {
+            probeRow(title: "Direct RSD", value: directEvidence?.label ?? "diag.unchecked".loc, ok: nil)
+            if #available(iOS 16.0, *) {
+                PasteButton(payloadType: String.self) { texts in
+                    directEvidence = LCDirectEvidence.read(texts.first ?? "")
+                }
+                .disabled(isProbing || checkingDevice)
+            }
+        } header: {
+            Text("diag.log".loc)
+        } footer: {
+            Text("diag.logHint".loc)
+        }
+    }
+
     @State private var probe: LCLoopbackProbeResult?
     @State private var isProbing = false
     @State private var copiedTag: String?
@@ -1209,7 +1274,7 @@ struct LCLoopbackProxyGuideView: View {
 
     var body: some View {
         Form {
-            // MARK: Live 5-Item Probe
+            // MARK: Independent network probes
             Section {
                 if isProbing {
                     HStack(spacing: 10) {
@@ -1222,7 +1287,7 @@ struct LCLoopbackProxyGuideView: View {
                     probeRow(
                         title: "当前网络环境".loc,
                         value: probe.networkSummaryText,
-                        ok: !probe.isCellularOnly
+                        ok: probe.isOffline ? false : nil
                     )
                     probeRow(
                         title: "活动隧道网卡 / 路由 IP".loc,
@@ -1231,23 +1296,12 @@ struct LCLoopbackProxyGuideView: View {
                             : "\(probe.interfaceName.isEmpty ? "utun" : probe.interfaceName) / \(probe.localIP.isEmpty ? "未知".loc : probe.localIP)",
                         ok: probe.anyUtunActive || probe.isReachable
                     )
-                    probeRow(
-                        title: "UDP 10.7.0.1 源目交换回环".loc,
-                        value: probe.udpOK ? "实测通过".loc : "未响应".loc,
-                        ok: probe.udpOK
-                    )
-                    probeRow(
-                        title: "TCP 10.7.0.1 本地回环".loc,
-                        value: probe.tcpLockdownOK
-                            ? "实测闭环 + lockdownd 握手成功".loc
-                            : (probe.tcpSelfEchoOK ? "实测 TCP 闭环通过 (零误报)".loc : "未响应".loc),
-                        ok: probe.tcpOK
-                    )
-                    probeRow(
-                        title: "综合判定".loc,
-                        value: probe.summaryText,
-                        ok: probe.isReachable
-                    )
+                    probeRow(title: "UDP · 10.7.0.1", value: probe.udpTrace.detail, ok: probe.udpOK && probe.udpTrace.peer == "10.7.0.1")
+                    probeRow(title: "TCP · 10.7.0.1", value: probe.tcpTrace.detail, ok: probe.tcpSelfEchoOK && probe.tcpTrace.peer == "10.7.0.1")
+                    probeRow(title: "Lockdown · 62078",
+                             value: probe.tcpLockdownOK ? "diag.queryOK".loc : probe.lockdownTrace.detail,
+                             ok: probe.tcpLockdownOK)
+                    probeRow(title: "diag.result".loc, value: probe.returnSummary, ok: probe.bothPeersMatch)
                 }
 
                 Button {
@@ -1255,7 +1309,7 @@ struct LCLoopbackProxyGuideView: View {
                 } label: {
                     Label("立即重新检测本地回环".loc, systemImage: "waveform.path.ecg")
                 }
-                .disabled(isProbing)
+                .disabled(isProbing || checkingDevice)
 
                 if UserDefaults.sideStoreExist() {
                     Button {
@@ -1269,7 +1323,7 @@ struct LCLoopbackProxyGuideView: View {
                         Label("一键刷新内置 SideStore".loc, systemImage: "arrow.triangle.2.circlepath.circle.fill")
                             .font(.headline)
                     }
-                    .disabled(isProbing)
+                    .disabled(isProbing || checkingDevice)
                 }
 
                 if LCLocalDevVPNCoordinator.shared.isLocalDevVPNInstalled {
@@ -1289,8 +1343,10 @@ struct LCLoopbackProxyGuideView: View {
             } header: {
                 Text("实时本地回环检测（10.7.0.1）".loc)
             } footer: {
-                Text("同时实测 UDP 回环、TCP 10.7.0.1 随机凭证自环闭环（支持 Stash 自带回环/Surge/Loon/小火箭/ClashMi/Karing，零误报）与 TCP 62078 lockdownd 握手。只要本页出现绿勾，续签和开 JIT 均会自动免切 LocalDevVPN。".loc)
+                Text("diag.footer".loc)
             }
+
+            deviceDiagnostics
 
             // MARK: Policy Selection
             Section {
@@ -1652,10 +1708,18 @@ struct LCLoopbackProxyGuideView: View {
     }
 
     private func runProbe() {
+        guard !isProbing && !checkingDevice else { return }
+        deviceStatus = nil
+        directEvidence = nil
+        pairingEvidence = nil
         isProbing = true
         Task {
             let result = await LCLocalDevVPNCoordinator.probeLoopbackAsync()
+            let evidence = await Task.detached(priority: .userInitiated) {
+                LCPairingEvidence.inspect()
+            }.value
             await MainActor.run {
+                self.pairingEvidence = evidence
                 self.probe = result
                 self.isProbing = false
             }
@@ -1663,15 +1727,15 @@ struct LCLoopbackProxyGuideView: View {
     }
 
     @ViewBuilder
-    private func probeRow(title: String, value: String, ok: Bool) -> some View {
+    private func probeRow(title: String, value: String, ok: Bool?) -> some View {
         HStack(alignment: .top, spacing: 8) {
-            Image(systemName: ok ? "checkmark.circle.fill" : "xmark.circle")
-                .foregroundColor(ok ? .green : .orange)
+            Image(systemName: ok == nil ? "info.circle" : (ok == true ? "checkmark.circle.fill" : "xmark.circle"))
+                .foregroundColor(ok == nil ? .secondary : (ok == true ? .green : .orange))
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                 Text(value)
                     .font(.caption)
-                    .foregroundColor(ok ? .green : .secondary)
+                    .foregroundColor(ok == true ? .green : .secondary)
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1832,7 +1896,7 @@ struct LCCellularAirplaneShortcutView: View {
                 Button("刷新网络与回环状态".loc) {
                     refreshProbe()
                 }
-                .disabled(isProbing)
+                .disabled(isProbing || checkingDevice)
             } header: {
                 Text("实时网络检测".loc)
             } footer: {

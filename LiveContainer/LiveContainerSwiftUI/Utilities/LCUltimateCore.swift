@@ -897,7 +897,115 @@ enum LCLoopbackPolicy: Int, CaseIterable, Identifiable {
     }
 }
 
+struct LCProbeTrace {
+    let peer: String
+    let stage: String
+
+    init(_ raw: Any?) {
+        let values = raw as? [String: String]
+        peer = values?["peer"] ?? ""
+        stage = values?["stage"] ?? ""
+    }
+
+    var detail: String {
+        let message: String
+        switch stage {
+        case "socket": message = "diag.socket".loc
+        case "connect": message = "diag.connect".loc
+        case "send": message = "diag.send".loc
+        case "return": message = "diag.return".loc
+        case "mismatch": message = "diag.mismatch".loc
+        case "incomplete": message = "diag.incomplete".loc
+        case "query": message = "diag.query".loc
+        case "invalid": message = "diag.invalid".loc
+        case "passed": message = "diag.matched".loc
+        default: message = "diag.unknown".loc
+        }
+        return peer.isEmpty ? message : message + "\n" + "diag.peer".loc + " " + peer
+    }
+}
+
+// Keep raw SideStore logs out of state, analytics and the diagnostic report.
+enum LCDirectEvidence {
+    case ready, failed, missing, unknown
+
+    static func read(_ log: String) -> Self {
+        for line in log.split(whereSeparator: { $0.isNewline }).reversed() {
+            if line.contains("no classic lockdown pairing data") ||
+               line.contains("without an imported classic lockdown record") { return .missing }
+            if line.contains("authenticated direct lockdown session failed") ||
+               line.contains("direct RSD connection is no longer healthy") ||
+               line.contains("direct lockdownd unavailable") ||
+               line.contains("heartbeat did not answer") ||
+               line.contains("Direct RSD could not parse") { return .failed }
+            if line.contains("CoreDeviceProxy and RSD handshake ready") ||
+               line.contains("reusing healthy direct RSD connection") { return .ready }
+        }
+        return .unknown
+    }
+
+    var label: String {
+        switch self {
+        case .ready: return "diag.rsdReady".loc
+        case .failed: return "diag.rsdFailed".loc
+        case .missing: return "diag.rsdMissing".loc
+        case .unknown: return "diag.noMarker".loc
+        }
+    }
+}
+
+struct LCPairingEvidence {
+    let remote: Bool
+    let classic: Bool
+    let unreadable: Bool
+
+    static func inspect() -> Self {
+        let files = [LCPairingFileManager.sideStoreRemoteRPURL,
+                     LCPairingFileManager.sideStoreLockdownURL,
+                     LCPairingFileManager.sideStorePairingURL]
+        var remote = false, classic = false, unreadable = false
+        for url in files where FileManager.default.fileExists(atPath: url.path) {
+            guard let data = try? Data(contentsOf: url),
+                  let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil),
+                  let fields = plist as? [String: Any] else {
+                unreadable = true
+                continue
+            }
+            func present(_ key: String) -> Bool {
+                if let bytes = fields[key] as? Data { return !bytes.isEmpty }
+                if let text = fields[key] as? String { return !text.isEmpty }
+                return false
+            }
+            remote = remote || ["public_key", "private_key", "identifier"].allSatisfy(present)
+            classic = classic || ["HostID", "SystemBUID", "HostCertificate",
+                                  "HostPrivateKey", "DeviceCertificate"].allSatisfy(present)
+        }
+        return Self(remote: remote, classic: classic, unreadable: unreadable)
+    }
+
+    func label(_ present: Bool) -> String {
+        if present { return "diag.fields".loc }
+        return unreadable ? "diag.unreadable".loc : "diag.notFound".loc
+    }
+}
+
 struct LCLoopbackProbeResult {
+    let udpTrace: LCProbeTrace
+    let tcpTrace: LCProbeTrace
+    let lockdownTrace: LCProbeTrace
+
+    // The strict display criterion never changes the VPN fallback policy.
+    var bothPeersMatch: Bool {
+        udpOK && tcpSelfEchoOK && udpTrace.peer == "10.7.0.1" && tcpTrace.peer == "10.7.0.1"
+    }
+
+    var returnSummary: String {
+        if bothPeersMatch { return "diag.both".loc }
+        if udpOK && tcpSelfEchoOK { return "diag.different".loc }
+        if udpOK || tcpSelfEchoOK { return "diag.partial".loc }
+        return "diag.none".loc
+    }
+
     let isReachable: Bool
     let udpOK: Bool
     let tcpSelfEchoOK: Bool
@@ -937,7 +1045,7 @@ struct LCLoopbackProbeResult {
     }
 
     var protocolSummary: String {
-        if udpOK && tcpOK { return "UDP + TCP 回环均已通".loc }
+        if udpOK && tcpSelfEchoOK { return "UDP + TCP 回环均已通".loc }
         if tcpLockdownOK { return "TCP 回环已通 (lockdownd)".loc }
         if tcpSelfEchoOK { return "TCP 本地回环实测已通".loc }
         if udpOK { return "UDP 回环已通".loc }
@@ -980,6 +1088,9 @@ struct LCLoopbackProbeResult {
         let cellOnly = (vpnDict["isCellularOnly"] as? Bool) ?? (!wifi && cell)
         let offline = (vpnDict["isOffline"] as? Bool) ?? (!wifi && !cell)
         return LCLoopbackProbeResult(
+            udpTrace: LCProbeTrace(vpnDict["udpTrace"]),
+            tcpTrace: LCProbeTrace(vpnDict["tcpTrace"]),
+            lockdownTrace: LCProbeTrace(vpnDict["lockdownTrace"]),
             isReachable: reachable,
             udpOK: udpOK,
             tcpSelfEchoOK: tcpSelfOK,
