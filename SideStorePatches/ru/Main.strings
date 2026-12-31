@@ -1,14 +1,14 @@
-/* Localized interface strings. English is the fallback for missing keys. */
+/* Русская локализация */
 "pUx-6k-rtr.title" = "Обзор";
-"grk-xM-YWA.normalTitle" = "Доступ";
-"obM-TM-y2E.text" = "Новые функции";
-"dj7-G8-GFv.text" = "Ограничения";
-"sWo-Y8-aF6.title" = "Применение";
+"grk-xM-YWA.normalTitle" = "БЕСПЛАТНО";
+"obM-TM-y2E.text" = "Что нового";
+"dj7-G8-GFv.text" = "Разрешения";
+"sWo-Y8-aF6.title" = "Приложение";
 "OZm-Le-7oJ.title" = "Настройки";
 "ZxL-Ws-lJO.title" = "Новости";
 "Uwh-Bg-Ymq.title" = "Обзор";
 "4gT-9u-k7y.title" = "Мои приложения";
-"z04-yg-x1t.text" = "Пока нет обновлений";
+"z04-yg-x1t.text" = "Нет доступных обновлений";
 "NHb-0F-cHZ.normalTitle" = "Показать App ID";
 "zLJ-Cg-ijh.title" = "Мои приложения";
 "y1A-Nm-mw7.title" = "App ID";

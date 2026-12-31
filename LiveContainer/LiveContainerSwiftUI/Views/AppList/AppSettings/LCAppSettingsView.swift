@@ -95,7 +95,7 @@ struct LCAppSettingsView: View {
                 }
                 
                 if !model.uiIsShared {
-                    if LCUtils.isAppGroupAltStoreLike() || LCUtils.store() == .ADP {
+                    if LCSharedUtils.appGroupID() != nil {
                         Button("lc.appSettings.toSharedApp".loc) {
                             Task { await moveToAppGroup()}
                         }
@@ -159,7 +159,7 @@ struct LCAppSettingsView: View {
                         Spacer()
                         if let scriptVal = model.jitLaunchScriptJs, !scriptVal.isEmpty {
                             let label: String = {
-                                if scriptVal == "auto" { return "自动匹配 (StikDebug 规则)" }
+                                if scriptVal == "auto" { return "自动匹配 (StikDebug 规则)".loc }
                                 if scriptVal == "/Frameworks/StikJIT.framework/universal.js" { return "universal.js" }
                                 if scriptVal == "/Frameworks/StikJIT.framework/legacy.js" { return "legacy.js" }
                                 if scriptVal == "/Geode.js" { return "Geode.js" }
@@ -230,21 +230,17 @@ struct LCAppSettingsView: View {
             }
 
             Section {
-                Toggle(isOn: $model.uiIsLocked) {
-                    Text("lc.appSettings.lockApp".loc)
-                }
-                .onChange(of: model.uiIsLocked, perform: { newValue in
-                    Task { await model.setLocked(newLockState: newValue) }
-                })
+                Toggle("lc.appSettings.lockApp".loc, isOn: Binding(
+                    get: { model.uiIsLocked },
+                    set: { value in Task { await model.setLocked(newLockState: value) } }
+                ))
 
                 if model.uiIsLocked {
-                    Toggle(isOn: $model.uiIsHidden) {
-                        Text("lc.appSettings.hideApp".loc)
-                    }
-                    .onChange(of: model.uiIsHidden, perform: { _ in
-                        Task { await toggleHidden() }
-                    })
-                    .transition(.opacity.combined(with: .slide)) 
+                    Toggle("lc.appSettings.hideApp".loc, isOn: Binding(
+                        get: { model.uiIsHidden },
+                        set: { value in Task { await model.setHidden(value) } }
+                    ))
+                    .transition(.opacity.combined(with: .slide))
                 }
             } footer: {
                 if model.uiIsLocked {
@@ -765,10 +761,6 @@ struct LCAppSettingsView: View {
             errorInfo = error.localizedDescription
             return
         }
-    }
-    
-    func toggleHidden() async {
-        await model.toggleHidden()
     }
     
     func forceResign() async {

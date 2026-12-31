@@ -32,7 +32,7 @@ struct LCPerformanceJITCenterView: View {
     @AppStorage("LCStikJITForceScript", store: LCUtils.appGroupUserDefault) var globalForceScript = false
     @AppStorage("LCSwitchAppWithoutAsking") var silentSwitchApp = false
     @AppStorage(LCLoopbackPolicy.storageKey, store: LCUtils.appGroupUserDefault) var loopbackPolicy: LCLoopbackPolicy = .autoLoopbackFirst
-    @AppStorage(LCLoopbackPolicy.sideStoreAutoCheckKey, store: LCUtils.appGroupUserDefault) var sideStoreAutoCheckLoopback = true
+    @AppStorage(LCLoopbackPolicy.sideStoreAutoCheckKey, store: LCUtils.appGroupUserDefault) var sideStoreAutoCheckLoopback = LCLoopbackPolicy.sideStoreAutoCheckDefault
     @AppStorage(LCCellularJITSettings.autoAirplaneKey, store: LCUtils.appGroupUserDefault) var cellularAutoAirplaneJIT = false
     @AppStorage(LCCellularJITSettings.shortcutNameKey, store: LCUtils.appGroupUserDefault) var cellularShortcutName = LCCellularJITSettings.defaultShortcutName
     @AppStorage(LCDDISourceMode.storageKey, store: LCUtils.appGroupUserDefault) var ddiSourceMode: LCDDISourceMode = .bundled
@@ -107,7 +107,7 @@ struct LCPerformanceJITCenterView: View {
                 row("当前网络环境".loc, snapshot.vpnProbeCompleted ? snapshot.loopbackProbe.networkSummaryText : "正在检测...".loc)
                 row("10.7.0.1 本地回环".loc, vpnSummary)
                 row("回环与 VPN 策略".loc, loopbackPolicy.shortName)
-                row("流量自动飞行模式".loc, cellularAutoAirplaneJIT ? "已开启（\(cellularShortcutName.isEmpty ? LCCellularJITSettings.defaultShortcutName : cellularShortcutName)）" : "未开启".loc)
+                row("流量自动飞行模式".loc, cellularAutoAirplaneJIT ? "已开启（%@）".localizeWithFormat(String(describing: cellularShortcutName.isEmpty ? LCCellularJITSettings.defaultShortcutName : cellularShortcutName)) : "未开启".loc)
                 row("配对文件状态".loc, snapshot.pairingStatus.summaryText)
                 row("DDI 来源模式".loc, snapshot.ddiSourceMode.shortName)
                 row("DDI 状态".loc, ddiSummary)
@@ -156,7 +156,7 @@ struct LCPerformanceJITCenterView: View {
                     Button {
                         triggerOneTapSideStoreRefresh()
                     } label: {
-                        Label("一键检测回环并刷新内置 SideStore".loc, systemImage: "arrow.triangle.2.circlepath.circle.fill")
+                        Label("一键刷新内置 SideStore".loc, systemImage: "arrow.triangle.2.circlepath.circle.fill")
                             .font(.headline)
                     }
                     .disabled(isBusy)
@@ -187,7 +187,10 @@ struct LCPerformanceJITCenterView: View {
                 }
 
                 if UserDefaults.sideStoreExist() {
-                    Toggle("打开 SideStore 前自动检测回环（不通则用 LocalDevVPN 兜底）".loc, isOn: $sideStoreAutoCheckLoopback)
+                    Toggle("打开或刷新 SideStore 前检查回环".loc, isOn: $sideStoreAutoCheckLoopback)
+                    Text("使用电脑生成的 Lockdown 配对文件时，建议关闭。关闭后不会自动跳转 LocalDevVPN，开启后按回环策略连接。此开关不影响 JIT。".loc)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
                 }
 
                 if UserDefaults.stikDebugExist() {
@@ -286,7 +289,7 @@ struct LCPerformanceJITCenterView: View {
                         do {
                             let kind = try LCPairingFileManager.copyFromBuiltInSideStore()
                             refreshSnapshotAsync()
-                            presentInfo(title: "复用成功".loc, message: "已从内置 SideStore 复制配对文件（格式：\(kind.rawValue)）至 Documents/StikJIT/pairingFile.plist。")
+                            presentInfo(title: "复用成功".loc, message: "已从内置 SideStore 复制配对文件（格式：%@）至 Documents/StikJIT/pairingFile.plist。".localizeWithFormat(String(describing: kind.rawValue.loc)))
                         } catch {
                             presentInfo(title: "操作失败".loc, message: error.localizedDescription)
                         }
@@ -392,9 +395,9 @@ struct LCPerformanceJITCenterView: View {
                     let kind = try LCPairingFileManager.importPairingFile(from: url)
                     refreshSnapshotAsync()
                     let extraHint = kind == .lockdown
-                        ? "\n\n注意：该文件为旧版 Lockdown 格式，StikJIT 2.0.1 需要 RemotePairing 格式，建议在上方使用「iOS 27 本机无线自配对」重新生成。"
+                        ? "\n\n注意：该文件为旧版 Lockdown 格式，StikJIT 2.0.1 需要 RemotePairing 格式，建议在上方使用「iOS 27 本机无线自配对」重新生成。".loc
                         : ""
-                    presentInfo(title: "配对文件导入成功".loc, message: "识别格式：\(kind.rawValue)\n已保存至本地 Documents/StikJIT/pairingFile.plist（绝不上传或记录密钥）。\(extraHint)")
+                    presentInfo(title: "配对文件导入成功".loc, message: "识别格式：%@\n已保存至本地 Documents/StikJIT/pairingFile.plist（绝不上传或记录密钥）。%@".localizeWithFormat(String(describing: kind.rawValue.loc), String(describing: extraHint)))
                 } catch {
                     presentInfo(title: "配对文件无效".loc, message: error.localizedDescription)
                 }
@@ -420,7 +423,7 @@ struct LCPerformanceJITCenterView: View {
     }
 
     private var proMotionSummary: String {
-        "\(snapshot.caDisableMinFrameDuration ? "已启用".loc : "未配置".loc) · 屏幕上限 \(snapshot.maxScreenFPS) Hz"
+        "%@ · 屏幕上限 %@ Hz".localizeWithFormat(String(describing: snapshot.caDisableMinFrameDuration ? "已启用".loc : "未配置".loc), String(describing: snapshot.maxScreenFPS))
     }
 
     private func refreshSnapshotAsync(includeVPNProbe: Bool = true) {
@@ -448,12 +451,12 @@ struct LCPerformanceJITCenterView: View {
 
     private func triggerOneTapSideStoreRefresh() {
         isBusy = true
-        busyStatus = "正在实测 10.7.0.1 本地回环（UDP + TCP lockdownd）..."
+        busyStatus = "正在准备刷新 SideStore…".loc
         LCUtils.openSideStoreWithLoopbackCheck(autoRefreshAll: true) { msg in
             self.isBusy = false
             self.busyStatus = ""
             self.refreshSnapshotAsync()
-            if msg.contains("未安装 LocalDevVPN") || msg.contains("仅代理本地回环") {
+            if msg.contains("未安装 LocalDevVPN".loc) || msg.contains("仅代理本地回环".loc) {
                 self.presentInfo(title: "本地回环与 SideStore".loc, message: msg)
             }
         }
@@ -481,7 +484,7 @@ struct LCPerformanceJITCenterView: View {
         guard let ok = snapshot.lastJITSuccess else {
             return "尚无记录".loc
         }
-        return ok ? "成功 (\(snapshot.lastJITStage))" : "失败 (\(snapshot.lastJITStage))"
+        return ok ? "成功 (%@)".localizeWithFormat(String(describing: snapshot.lastJITStage)) : "失败 (%@)".localizeWithFormat(String(describing: snapshot.lastJITStage))
     }
 
     private func profileBoolText(_ val: Bool) -> String {
@@ -490,13 +493,12 @@ struct LCPerformanceJITCenterView: View {
 
     @ViewBuilder
     private func row(_ title: String, _ value: String) -> some View {
-        HStack {
+        VStack(alignment: .leading, spacing: 3) {
             Text(title)
-            Spacer()
-            Text(value)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.trailing)
+            Text(value).foregroundColor(.secondary)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder
@@ -508,11 +510,11 @@ struct LCPerformanceJITCenterView: View {
                 .font(.caption2)
                 .foregroundColor(.secondary)
             HStack(spacing: 12) {
-                Label("签名：\(signed ? "已包含".loc : "无".loc)", systemImage: signed ? "checkmark.circle.fill" : "minus.circle")
+                Label("签名：%@".localizeWithFormat(String(describing: signed ? "已包含".loc : "无".loc)), systemImage: signed ? "checkmark.circle.fill" : "minus.circle")
                     .font(.caption)
                     .foregroundColor(signed ? .green : .secondary)
                 if let profile {
-                    Label("描述文件：\(profile ? "已授权".loc : "未授权".loc)", systemImage: profile ? "checkmark.shield.fill" : "xmark.shield")
+                    Label("描述文件：%@".localizeWithFormat(String(describing: profile ? "已授权".loc : "未授权".loc)), systemImage: profile ? "checkmark.shield.fill" : "xmark.shield")
                         .font(.caption)
                         .foregroundColor(profile ? .green : .orange)
                 } else {
@@ -571,7 +573,7 @@ struct LCPerformanceJITCenterView: View {
                         if ok {
                             self.presentInfo(
                                 title: "DDI 状态检测结果".loc,
-                                message: "DDI 挂载状态：\(mounted ? "已挂载".loc : "未挂载".loc)\nTXM/SPTM：\(txm)"
+                                message: "DDI 挂载状态：%@\nTXM/SPTM：%@".localizeWithFormat(String(describing: mounted ? "已挂载".loc : "未挂载".loc), String(describing: txm))
                             )
                         } else {
                             self.presentInfo(title: "DDI 检测失败".loc, message: reason.isEmpty ? "无法连接设备或配对文件不可用".loc : reason)
@@ -586,15 +588,15 @@ struct LCPerformanceJITCenterView: View {
                         } else {
                             self.presentInfo(
                                 title: "在线 DDI 下载失败".loc,
-                                message: "\(reason.isEmpty ? "无法连接 GitHub 下载 DDI".loc : reason)\n\n可直接点击「使用 / 恢复内置离线 DDI（免下载）」继续使用内置 DDI。"
+                                message: "%@\n\n可直接点击「使用 / 恢复内置离线 DDI（免下载）」继续使用内置 DDI。".localizeWithFormat(String(describing: reason.isEmpty ? "无法连接 GitHub 下载 DDI".loc : reason))
                             )
                         }
                     } else if operation == "resetDDI" {
                         if ok {
                             let nextHint = self.ddiSourceMode == .bundled
-                                ? "当前为「内置离线 DDI」模式，下次准备或启动 JIT 时将自动秒速恢复内置离线 DDI（无需下载）。"
+                                ? "当前为「内置离线 DDI」模式，下次准备或启动 JIT 时将自动秒速恢复内置离线 DDI（无需下载）。".loc
                                 : "当前为「在线下载」模式，下次准备或点击「单独在线下载最新 DDI」时将从 GitHub 重新下载。".loc
-                            self.presentInfo(title: "DDI 缓存已重置".loc, message: "已清除本地缓存文件。\n\(nextHint)")
+                            self.presentInfo(title: "DDI 缓存已重置".loc, message: "已清除本地缓存文件。\n%@".localizeWithFormat(String(describing: nextHint)))
                         } else {
                             self.presentInfo(title: "重置失败".loc, message: reason)
                         }
@@ -606,7 +608,7 @@ struct LCPerformanceJITCenterView: View {
 
     private func seedBundledDDINow(forceOverwrite: Bool, silent: Bool) {
         isBusy = true
-        busyStatus = "正在释放内置离线 DDI 到本地缓存..."
+        busyStatus = "正在释放内置离线 DDI 到本地缓存...".loc
         let docPath = LCPath.docPath.path
         DispatchQueue.global(qos: .userInitiated).async {
             let res = (NSExtension.seedBundledDDIIfNeeded(withDocPath: docPath, forceOverwrite: forceOverwrite) as? [String: Any]) ?? [:]
@@ -629,7 +631,7 @@ struct LCPerformanceJITCenterView: View {
                                 message: "已将安装包自带的 %@（%@ 个文件）写入本地缓存并同步给内置 StikJIT / StikDebug，无需从 GitHub 下载。\n\n注：重启设备后首次挂载 DDI 时，iOS 仍会向苹果官方 TSS 服务器请求几 KB 的一次性签名票据。".localizeWithFormat(String(describing: suite), String(describing: count))
                             )
                         } else {
-                            let err = (res["error"] as? String) ?? "未知错误"
+                            let err = (res["error"] as? String) ?? "未知错误".loc
                             self.presentInfo(title: "恢复内置 DDI 失败".loc, message: err)
                         }
                     }
@@ -740,7 +742,7 @@ struct LCAppJITScriptEditorSheet: View {
                     Toggle("启动时启用 JIT (isJITNeeded)".loc, isOn: $model.uiIsJITNeeded)
                     Picker("脚本模式".loc, selection: $mode) {
                         ForEach(ScriptMode.allCases) { m in
-                            Text(m.rawValue).tag(m)
+                            Text(m.rawValue.loc).tag(m)
                         }
                     }
                 }
@@ -786,7 +788,7 @@ struct LCAppJITScriptEditorSheet: View {
                     do {
                         customSource = try String(contentsOf: url, encoding: .utf8)
                     } catch {
-                        errorMsg = "读取脚本失败：\(error.localizedDescription)"
+                        errorMsg = "读取脚本失败：%@".localizeWithFormat(String(describing: error.localizedDescription))
                         showError = true
                     }
                 case .failure(let err):
@@ -843,7 +845,7 @@ struct LCAppJITScriptEditorSheet: View {
         case .custom:
             let trimmed = customSource.trimmingCharacters(in: .whitespacesAndNewlines)
             if trimmed.isEmpty {
-                errorMsg = "自定义脚本内容不能为空，请导入或输入脚本，或切换为无脚本。"
+                errorMsg = "自定义脚本内容不能为空，请导入或输入脚本，或切换为无脚本。".loc
                 showError = true
                 return
             }
@@ -1022,7 +1024,7 @@ struct LCOnDevicePairingView: View {
                 Text("设备：%@ (%@)".localizeWithFormat(String(describing: info.deviceName), String(describing: info.deviceModel)))
                     .font(.subheadline)
                 Text(info.syncedSideStore
-                    ? "已自动保存为 RemotePairing 文件至内置 StikJIT，并同步至内置 SideStore。"
+                    ? "已自动保存为 RemotePairing 文件至内置 StikJIT，并同步至内置 SideStore。".loc
                     : "已自动保存为 RemotePairing 文件至内置 StikJIT。".loc)
                     .font(.caption)
                     .foregroundColor(.secondary)
@@ -1099,7 +1101,7 @@ struct LCLoopbackProxyGuideView: View {
     private var loopbackPolicy: LCLoopbackPolicy = .autoLoopbackFirst
 
     @AppStorage(LCLoopbackPolicy.sideStoreAutoCheckKey, store: LCUtils.appGroupUserDefault)
-    private var sideStoreAutoCheckLoopback = true
+    private var sideStoreAutoCheckLoopback = LCLoopbackPolicy.sideStoreAutoCheckDefault
 
     @AppStorage(LCCellularJITSettings.autoAirplaneKey, store: LCUtils.appGroupUserDefault)
     private var cellularAutoAirplaneJIT = false
@@ -1189,7 +1191,7 @@ struct LCLoopbackProxyGuideView: View {
             UIApplication.shared.open(targetURL)
         } else {
             UIPasteboard.general.string = rawURL
-            alertMessage = "未检测到已安装 \(fallbackAppName)，已自动复制覆写链接到剪贴板。\n\n\(postStepsHint)"
+            alertMessage = "未检测到已安装 %@，已自动复制覆写链接到剪贴板。\n\n%@".localizeWithFormat(String(describing: fallbackAppName), String(describing: postStepsHint))
             showAlert = true
         }
     }
@@ -1258,13 +1260,13 @@ struct LCLoopbackProxyGuideView: View {
                 if UserDefaults.sideStoreExist() {
                     Button {
                         LCUtils.openSideStoreWithLoopbackCheck(autoRefreshAll: true) { msg in
-                            if msg.contains("未安装 LocalDevVPN") || msg.contains("仅代理本地回环") {
+                            if msg.contains("未安装 LocalDevVPN".loc) || msg.contains("仅代理本地回环".loc) {
                                 alertMessage = msg
                                 showAlert = true
                             }
                         }
                     } label: {
-                        Label("一键检测回环并刷新内置 SideStore".loc, systemImage: "arrow.triangle.2.circlepath.circle.fill")
+                        Label("一键刷新内置 SideStore".loc, systemImage: "arrow.triangle.2.circlepath.circle.fill")
                             .font(.headline)
                     }
                     .disabled(isProbing)
@@ -1298,7 +1300,10 @@ struct LCLoopbackProxyGuideView: View {
                     }
                 }
                 if UserDefaults.sideStoreExist() {
-                    Toggle("进入 SideStore 前自动检测回环".loc, isOn: $sideStoreAutoCheckLoopback)
+                    Toggle("打开或刷新 SideStore 前检查回环".loc, isOn: $sideStoreAutoCheckLoopback)
+                    Text("使用电脑生成的 Lockdown 配对文件时，建议关闭。关闭后不会自动跳转 LocalDevVPN，开启后按回环策略连接。此开关不影响 JIT。".loc)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
                 }
                 Toggle("纯流量自动飞行模式开 JIT（快捷指令联动）".loc, isOn: $cellularAutoAirplaneJIT)
                 NavigationLink {
@@ -1347,13 +1352,13 @@ struct LCLoopbackProxyGuideView: View {
                     Text("最稳做法（免模块）：打开小火箭「设置 -> 其它 -> 包含路由 10.7.0.1/32」并重连代理即可原生反射 10.7.0.1；也可点下方一键写入 .sgmodule 模块并在「配置 -> 模块」开启。".loc)
                         .font(.caption)
                         .foregroundColor(.secondary)
-                    HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 8) {
                         Button {
                             openOverrideScheme(
                                 schemePrefix: "shadowrocket://install?module=",
                                 rawURL: shadowrocketRawURL,
-                                fallbackAppName: "Shadowrocket（小火箭）",
-                                postStepsHint: "在小火箭「配置 -> 模块 -> 右上角 +」粘贴链接导入并启用，或在「设置 -> 其它」直接开启「包含路由 10.7.0.1/32」，然后重连代理。"
+                                fallbackAppName: "Shadowrocket（小火箭）".loc,
+                                postStepsHint: "在小火箭「配置 -> 模块 -> 右上角 +」粘贴链接导入并启用，或在「设置 -> 其它」直接开启「包含路由 10.7.0.1/32」，然后重连代理。".loc
                             )
                         } label: {
                             HStack(spacing: 5) {
@@ -1361,13 +1366,13 @@ struct LCLoopbackProxyGuideView: View {
                                     .font(.caption2.bold())
                                 Text("一键写入小火箭模块".loc)
                                     .font(.caption.bold())
-                                    .lineLimit(1)
+                                    .multilineTextAlignment(.leading)
                             }
                             .foregroundStyle(.white)
                         }
                         .buttonStyle(.borderedProminent)
                         .controlSize(.small)
-                        .fixedSize(horizontal: true, vertical: false)
+                        .fixedSize(horizontal: false, vertical: true)
 
                         Button {
                             UIPasteboard.general.string = shadowrocketRawURL
@@ -1375,11 +1380,11 @@ struct LCLoopbackProxyGuideView: View {
                         } label: {
                             Text(copiedTag == "url_sr" ? "已复制".loc : "复制链接".loc)
                                 .font(.caption.weight(.medium))
-                                .lineLimit(1)
+                                .multilineTextAlignment(.leading)
                         }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
-                        .fixedSize(horizontal: true, vertical: false)
+                        .fixedSize(horizontal: false, vertical: true)
 
                         if #available(iOS 16.0, *) {
                             ShareLink(item: localOverrideFileURL(filename: "shadowrocket-loopback.sgmodule", content: shadowrocketSnippet)) {
@@ -1390,7 +1395,7 @@ struct LCLoopbackProxyGuideView: View {
                             .controlSize(.small)
                         }
                     }
-                    HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 8) {
                         Button(copiedTag == "sr_cidr" ? "已复制 10.7.0.1/32".loc : "复制 10.7.0.1/32".loc) {
                             UIPasteboard.general.string = "10.7.0.1/32"
                             copiedTag = "sr_cidr"
@@ -1414,10 +1419,10 @@ struct LCLoopbackProxyGuideView: View {
                 // 2. Surge iOS 5.23.0+
                 oneTapOverrideCard(
                     tag: "surge",
-                    appName: "Surge（iOS 5.23.0+ · 需开 VIF/增强模式）",
+                    appName: "Surge（iOS 5.23.0+ · 需开 VIF/增强模式）".loc,
                     installed: isAppInstalled(scheme: "surge"),
-                    note: "5.22 及更早版本不支持 reflect，已加入 CORE_VERSION 校验；安装后在模块页启用并重连。",
-                    actionTitle: "一键安装 Surge 模块",
+                    note: "5.22 及更早版本不支持 reflect，已加入 CORE_VERSION 校验；安装后在模块页启用并重连。".loc,
+                    actionTitle: "一键安装 Surge 模块".loc,
                     rawURL: surgeRawURL,
                     exportFilename: "surge-loopback.sgmodule",
                     exportContent: surgeSnippet,
@@ -1428,17 +1433,17 @@ struct LCLoopbackProxyGuideView: View {
                         schemePrefix: "surge:///install-module?url=",
                         rawURL: surgeRawURL,
                         fallbackAppName: "Surge",
-                        postStepsHint: "请在 Surge 5.23.0+ 的模块页粘贴链接安装并开启，然后重连 Surge。"
+                        postStepsHint: "请在 Surge 5.23.0+ 的模块页粘贴链接安装并开启，然后重连 Surge。".loc
                     )
                 }
 
                 // 3. Loon 3.5.3 (Build 1007+)
                 oneTapOverrideCard(
                     tag: "loon",
-                    appName: "Loon（3.5.3 Build 1007+ · .lpx 插件）",
+                    appName: "Loon（3.5.3 Build 1007+ · .lpx 插件）".loc,
                     installed: isAppInstalled(scheme: "loon"),
-                    note: "需 Loon Build 1007 及以上，安装后在插件列表启用并重连 VPN。",
-                    actionTitle: "一键安装 Loon 插件",
+                    note: "需 Loon Build 1007 及以上，安装后在插件列表启用并重连 VPN。".loc,
+                    actionTitle: "一键安装 Loon 插件".loc,
                     rawURL: loonRawURL,
                     exportFilename: "loon-loopback.lpx",
                     exportContent: loonSnippet,
@@ -1449,16 +1454,16 @@ struct LCLoopbackProxyGuideView: View {
                         schemePrefix: "loon://import?plugin=",
                         rawURL: loonRawURL,
                         fallbackAppName: "Loon",
-                        postStepsHint: "请在 Loon Build 1007+ 的插件页粘贴链接导入并启用，然后重连 Loon。"
+                        postStepsHint: "请在 Loon Build 1007+ 的插件页粘贴链接导入并启用，然后重连 Loon。".loc
                     )
                 }
 
                 // 4. ClashMi / Mihomo
                 oneTapOverrideCard(
                     tag: "clashmi",
-                    appName: "ClashMi / Mihomo（最小覆写 .yaml）",
+                    appName: "ClashMi / Mihomo（最小覆写 .yaml）".loc,
                     installed: isAppInstalled(scheme: "clashmi") || isAppInstalled(scheme: "clash"),
-                    note: "关键步骤：在 ClashMi「核心设置 -> 覆写」导入后，必须再到「我的配置 -> 当前订阅 -> 编辑配置」里勾选启用本覆写，最后断开重连 VPN！",
+                    note: "关键步骤：在 ClashMi「核心设置 -> 覆写」导入后，必须再到「我的配置 -> 当前订阅 -> 编辑配置」里勾选启用本覆写，最后断开重连 VPN！".loc,
                     actionTitle: isAppInstalled(scheme: "clashmi") ? "复制链接并打开 ClashMi".loc : "导入 Clash 覆写".loc,
                     rawURL: clashRawURL,
                     exportFilename: "clashmi-mihomo-loopback.yaml",
@@ -1469,7 +1474,7 @@ struct LCLoopbackProxyGuideView: View {
                     if isAppInstalled(scheme: "clashmi") {
                         UIPasteboard.general.string = clashRawURL
                         copiedTag = "url_clashmi"
-                        alertMessage = "已复制 ClashMi 最小覆写链接到剪贴板！\n\n请按两步操作（缺一步都会没效果）：\n1. 打开 ClashMi -> 核心设置 -> 覆写 -> 剪贴板导入；\n2. 返回「我的配置」-> 点击当前订阅右侧「...」-> 编辑配置 -> 勾选启用刚导入的覆写 -> 断开并重连 VPN。"
+                        alertMessage = "已复制 ClashMi 最小覆写链接到剪贴板！\n\n请按两步操作（缺一步都会没效果）：\n1. 打开 ClashMi -> 核心设置 -> 覆写 -> 剪贴板导入；\n2. 返回「我的配置」-> 点击当前订阅右侧「...」-> 编辑配置 -> 勾选启用刚导入的覆写 -> 断开并重连 VPN。".loc
                         showAlert = true
                         openRawScheme("clashmi://")
                     } else {
@@ -1477,7 +1482,7 @@ struct LCLoopbackProxyGuideView: View {
                             schemePrefix: "clash://install-override?url=",
                             rawURL: clashRawURL,
                             fallbackAppName: "ClashMi / Clash",
-                            postStepsHint: "在 ClashMi「核心设置 -> 覆写」粘贴链接导入，并在当前订阅的「编辑配置」中勾选启用，然后断开重连 VPN。"
+                            postStepsHint: "在 ClashMi「核心设置 -> 覆写」粘贴链接导入，并在当前订阅的「编辑配置」中勾选启用，然后断开重连 VPN。".loc
                         )
                     }
                 }
@@ -1485,10 +1490,10 @@ struct LCLoopbackProxyGuideView: View {
                 // 5. Stash
                 oneTapOverrideCard(
                     tag: "stash",
-                    appName: "Stash（自带回环直连 / 一键覆写 .stoverride）",
+                    appName: "Stash（自带回环直连 / 一键覆写 .stoverride）".loc,
                     installed: isAppInstalled(scheme: "stash"),
-                    note: "若 Stash 已开启自带本地回环，无需额外覆写，直接点上方「立即重新检测」即可自动识别免切 LocalDevVPN；若需覆写，现已切换 jsDelivr CDN 加速下载（也可点右侧分享图标离线导入 .stoverride）。",
-                    actionTitle: "一键导入 Stash 覆写",
+                    note: "若 Stash 已开启自带本地回环，无需额外覆写，直接点上方「立即重新检测」即可自动识别免切 LocalDevVPN；若需覆写，现已切换 jsDelivr CDN 加速下载（也可点右侧分享图标离线导入 .stoverride）。".loc,
+                    actionTitle: "一键导入 Stash 覆写".loc,
                     rawURL: stashRawURL,
                     exportFilename: "stash-loopback.stoverride",
                     exportContent: stashSnippet,
@@ -1499,7 +1504,7 @@ struct LCLoopbackProxyGuideView: View {
                         schemePrefix: "stash://install-override?url=",
                         rawURL: stashRawURL,
                         fallbackAppName: "Stash",
-                        postStepsHint: "请在 Stash 的覆写页面粘贴链接导入并启用，然后断开重连 Stash。"
+                        postStepsHint: "请在 Stash 的覆写页面粘贴链接导入并启用，然后断开重连 Stash。".loc
                     )
                 }
 
@@ -1538,13 +1543,13 @@ struct LCLoopbackProxyGuideView: View {
                                     .font(.caption2.bold())
                                 Text("打开 Karing 配置".loc)
                                     .font(.caption.bold())
-                                    .lineLimit(1)
+                                    .multilineTextAlignment(.leading)
                             }
                             .foregroundStyle(.white)
                         }
                         .buttonStyle(.borderedProminent)
                         .controlSize(.small)
-                        .fixedSize(horizontal: true, vertical: false)
+                        .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .padding(.vertical, 4)
@@ -1662,12 +1667,14 @@ struct LCLoopbackProxyGuideView: View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: ok ? "checkmark.circle.fill" : "xmark.circle")
                 .foregroundColor(ok ? .green : .orange)
-            Text(title)
-            Spacer()
-            Text(value)
-                .font(.caption)
-                .foregroundColor(ok ? .green : .secondary)
-                .multilineTextAlignment(.trailing)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                Text(value)
+                    .font(.caption)
+                    .foregroundColor(ok ? .green : .secondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -1705,7 +1712,7 @@ struct LCLoopbackProxyGuideView: View {
                 .font(.caption)
                 .foregroundColor(.secondary)
 
-            HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 8) {
                 Button {
                     onImportTap()
                 } label: {
@@ -1714,13 +1721,13 @@ struct LCLoopbackProxyGuideView: View {
                             .font(.caption2.bold())
                         Text(actionTitle)
                             .font(.caption.bold())
-                            .lineLimit(1)
+                            .multilineTextAlignment(.leading)
                     }
                     .foregroundStyle(.white)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.small)
-                .fixedSize(horizontal: true, vertical: false)
+                .fixedSize(horizontal: false, vertical: true)
 
                 Button {
                     UIPasteboard.general.string = rawURL
@@ -1728,11 +1735,11 @@ struct LCLoopbackProxyGuideView: View {
                 } label: {
                     Text(copiedTag == "url_\(tag)" ? "已复制".loc : "复制链接".loc)
                         .font(.caption.weight(.medium))
-                        .lineLimit(1)
+                        .multilineTextAlignment(.leading)
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
-                .fixedSize(horizontal: true, vertical: false)
+                .fixedSize(horizontal: false, vertical: true)
 
                 if #available(iOS 16.0, *) {
                     ShareLink(item: localOverrideFileURL(filename: exportFilename, content: exportContent)) {
@@ -1809,17 +1816,15 @@ struct LCCellularAirplaneShortcutView: View {
     var body: some View {
         Form {
             Section {
-                HStack {
+                VStack(alignment: .leading, spacing: 4) {
                     Text("当前网络状态".loc)
-                    Spacer()
-                    Text(isProbing ? "检测中...".loc : (probe?.networkSummaryText ?? "未知"))
+                    Text(isProbing ? "检测中...".loc : (probe?.networkSummaryText ?? "未知".loc))
                         .font(.caption)
                         .foregroundColor(probe?.isCellularOnly == true ? .orange : .green)
                 }
-                HStack {
+                VStack(alignment: .leading, spacing: 4) {
                     Text("10.7.0.1 回环状态".loc)
-                    Spacer()
-                    Text(isProbing ? "检测中...".loc : (probe?.summaryText ?? "未知"))
+                    Text(isProbing ? "检测中...".loc : (probe?.summaryText ?? "未知".loc))
                         .font(.caption)
                         .foregroundColor(probe?.isReachable == true ? .green : .secondary)
                         .multilineTextAlignment(.trailing)
@@ -1837,7 +1842,7 @@ struct LCCellularAirplaneShortcutView: View {
             Section {
                 Toggle("检测到纯流量时自动走飞行模式开 JIT".loc, isOn: $autoAirplaneEnabled)
 
-                HStack {
+                VStack(alignment: .leading, spacing: 4) {
                     Text("快捷指令名称".loc)
                     TextField(LCCellularJITSettings.defaultShortcutName, text: $shortcutName)
                         .multilineTextAlignment(.trailing)
@@ -1849,7 +1854,7 @@ struct LCCellularAirplaneShortcutView: View {
                     UIPasteboard.general.string = effectiveShortcutName
                     copiedTag = "name"
                 } label: {
-                    Label(copiedTag == "name" ? "已复制指令名称：\(effectiveShortcutName)" : "复制指令名称（\(effectiveShortcutName)）", systemImage: "doc.on.doc")
+                    Label(copiedTag == "name" ? "已复制指令名称：%@".localizeWithFormat(String(describing: effectiveShortcutName)) : "复制指令名称（%@）".localizeWithFormat(String(describing: effectiveShortcutName)), systemImage: "doc.on.doc")
                 }
 
                 Button {
@@ -1858,7 +1863,7 @@ struct LCCellularAirplaneShortcutView: View {
                         customName: effectiveShortcutName
                     )
                     if !ok {
-                        alertMessage = "无法打开系统「快捷指令」App，请确认系统自带的「快捷指令」未被卸载。"
+                        alertMessage = "无法打开系统「快捷指令」App，请确认系统自带的「快捷指令」未被卸载。".loc
                         showAlert = true
                     }
                 } label: {

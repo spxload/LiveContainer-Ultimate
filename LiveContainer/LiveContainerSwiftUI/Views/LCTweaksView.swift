@@ -22,12 +22,21 @@ struct LCTweakItem : Hashable {
     }
 
     static let disabledSuffix = ".disabled"
+
+    static func isAppFolder(_ name: String) -> Bool {
+        !name.isEmpty && !name.contains("/") && !name.hasPrefix(".") &&
+        !name.hasSuffix(disabledSuffix) && !name.hasSuffix(".framework") &&
+        name != "global" && name.caseInsensitiveCompare(LCAddOn.folderName) != .orderedSame
+    }
 }
 
 struct LCTweakFolderView : View {
     @State var baseUrl : URL
     @State var tweakItems : [LCTweakItem]
     private var isRoot : Bool
+    private var isAddOns: Bool {
+        baseUrl.standardizedFileURL.path == LCPath.tweakPath.appendingPathComponent(LCAddOn.folderName).standardizedFileURL.path
+    }
     @EnvironmentObject private var sharedModel: SharedModel
     @ObservedObject private var themeObserver = LCBuiltInThemeObserver.shared
     
@@ -103,7 +112,8 @@ struct LCTweakFolderView : View {
                             }
                         }
                         .opacity(tweakItem.isEnabled ? 1 : 0.4)
-                        if tweakItem.displayName != "TweakLoader.dylib" {
+                        if tweakItem.displayName != "TweakLoader.dylib" &&
+                            !(isRoot && tweakItem.isEnabled && tweakItem.displayName == LCAddOn.folderName) {
                             Toggle("", isOn: Binding(
                                 get: { tweakItem.isEnabled },
                                 set: { setTweakEnabled(tweakItem: tweakItem, enabled: $0) }
@@ -129,7 +139,9 @@ struct LCTweakFolderView : View {
                     deleteTweakItem(indexSet: indexSet)
                 }
             } footer: {
-                if isRoot {
+                if isAddOns {
+                    Text("lc.addOns.restart".loc)
+                } else if isRoot || baseUrl.lastPathComponent == "global" {
                     Text("lc.tweakView.globalFolderDesc".loc)
                         .foregroundStyle(.gray)
                         .font(.system(size: 12))
@@ -169,10 +181,12 @@ struct LCTweakFolderView : View {
                             Label("lc.tweakView.importTweak".loc, systemImage: "square.and.arrow.down")
                         }
                         
-                        Button {
-                            Task { await createNewFolder() }
-                        } label: {
-                            Label("lc.tweakView.newFolder".loc, systemImage: "folder.badge.plus")
+                        if !isAddOns && baseUrl.lastPathComponent != "global" {
+                            Button {
+                                Task { await createNewFolder() }
+                            } label: {
+                                Label("lc.tweakView.newFolder".loc, systemImage: "folder.badge.plus")
+                            }
                         }
                     } label: {
                         Label("add", systemImage: "plus")
@@ -303,6 +317,13 @@ struct LCTweakFolderView : View {
         guard let indexToRename = indexToRename else {
             return
         }
+        guard !newName.contains("/"), !newName.hasPrefix("."), !newName.hasSuffix(LCTweakItem.disabledSuffix),
+              !tweakItem.isTweak || newName.hasSuffix(".dylib"),
+              !tweakItem.isFramework || newName.hasSuffix(".framework") else {
+            errorInfo = CocoaError(.fileWriteInvalidFileName).localizedDescription
+            errorShow = true
+            return
+        }
         let newFileName = tweakItem.isEnabled ? newName : newName + LCTweakItem.disabledSuffix
         let newUrl = self.baseUrl.appendingPathComponent(newFileName)
 
@@ -318,17 +339,14 @@ struct LCTweakFolderView : View {
         let newTweakItem = LCTweakItem(fileUrl: newUrl, isFolder: tweakItem.isFolder, isFramework: tweakItem.isFramework, isTweak: tweakItem.isTweak, isEnabled: tweakItem.isEnabled)
         tweakItems.insert(newTweakItem, at: indexToRename)
 
-        if isRoot {
-            let indexToRename2 = sharedModel.tweakFolderNames.firstIndex(of: tweakItem.displayName)
-            guard let indexToRename2 = indexToRename2 else {
-                return
+        if isRoot && tweakItem.isFolder && !tweakItem.isFramework {
+            sharedModel.tweakFolderNames.removeAll { $0 == tweakItem.displayName }
+            if LCTweakItem.isAppFolder(newName) {
+                sharedModel.tweakFolderNames.append(newName)
             }
-            sharedModel.tweakFolderNames.remove(at: indexToRename2)
-            sharedModel.tweakFolderNames.insert(newName, at: indexToRename2)
-
         }
     }
-    
+
     func signAllTweaks() async {
         do {
             defer {
@@ -351,6 +369,12 @@ struct LCTweakFolderView : View {
             return
         }
         let fm = FileManager()
+        guard !newName.contains("/"), !newName.hasPrefix("."), !newName.hasSuffix(".framework"),
+              !newName.hasSuffix(LCTweakItem.disabledSuffix) else {
+            errorInfo = CocoaError(.fileWriteInvalidFileName).localizedDescription
+            errorShow = true
+            return
+        }
         let dest = baseUrl.appendingPathComponent(newName)
         do {
             try fm.createDirectory(at: dest, withIntermediateDirectories: false)
@@ -360,35 +384,65 @@ struct LCTweakFolderView : View {
             return
         }
         tweakItems.append(LCTweakItem(fileUrl: dest, isFolder: true, isFramework: false, isTweak: false, isEnabled: true))
-        if isRoot {
+        if isRoot && LCTweakItem.isAppFolder(newName) {
             sharedModel.tweakFolderNames.append(newName)
         }
     }
     
+    @MainActor
     func startInstallTweak(_ urls: [URL]) async {
-        do {
-            let fm = FileManager()
-            // we will sign later before app launch
-            
-            for fileUrl in urls {
-                // handle deb file
-                if(!fileUrl.isFileURL) {
-                    throw "lc.tweakView.notFileError %@".localizeWithFormat(fileUrl.lastPathComponent)
+        guard !isTweakSigning else { return }
+        isTweakSigning = true
+        defer { isTweakSigning = false }
+        let fm = FileManager.default
+        var failures = [String]()
+        for file in urls {
+            let name = file.lastPathComponent
+            do {
+                let framework = file.pathExtension == "framework"
+                guard file.isFileURL, !name.hasPrefix("."), name != "TweakLoader.dylib",
+                      framework || file.pathExtension == "dylib" else {
+                    throw "lc.tweakView.notFileError %@".localizeWithFormat(name)
                 }
-                let toPath = self.baseUrl.appendingPathComponent(fileUrl.lastPathComponent)
-                try fm.moveItem(at: fileUrl, to: toPath)
-                LCParseMachO((toPath.path as NSString).utf8String, false) { path, header, _, _ in
-                    LCPatchAddRPath(path, header);
+                let target = baseUrl.appendingPathComponent(name)
+                guard !fm.fileExists(atPath: target.path),
+                      !fm.fileExists(atPath: target.path + LCTweakItem.disabledSuffix) else {
+                    throw CocoaError(.fileWriteFileExists)
                 }
-
-                let isFramework = toPath.lastPathComponent.hasSuffix(".framework")
-                let isTweak = toPath.lastPathComponent.hasSuffix(".dylib")
-                self.tweakItems.append(LCTweakItem(fileUrl: toPath, isFolder: false, isFramework: isFramework, isTweak: isTweak, isEnabled: true))
+                // Work outside watched folders. Only a successful import is visible.
+                let stage = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+                try fm.createDirectory(at: stage, withIntermediateDirectories: false)
+                defer { try? fm.removeItem(at: stage) }
+                let copy = stage.appendingPathComponent(name)
+                try fm.copyItem(at: file, to: copy)
+                let binary: URL
+                if framework {
+                    guard try copy.resourceValues(forKeys: [.fileResourceTypeKey]).fileResourceType == .directory,
+                          let executable = Bundle(url: copy)?.executableURL,
+                          executable.deletingLastPathComponent().standardizedFileURL.path == copy.standardizedFileURL.path else {
+                        throw CocoaError(.fileReadCorruptFile)
+                    }
+                    binary = executable
+                } else {
+                    binary = copy
+                }
+                guard try binary.resourceValues(forKeys: [.fileResourceTypeKey]).fileResourceType == .regular else {
+                    throw CocoaError(.fileReadCorruptFile)
+                }
+                if let failure = LCPrepareTweak(binary, LCSharedUtils.certificatePassword() != nil) {
+                    throw failure
+                }
+                try await LCUtils.signTweaks(tweakFolderUrl: copy, force: true)
+                try fm.moveItem(at: copy, to: target)
+                tweakItems.append(LCTweakItem(fileUrl: target, isFolder: framework, isFramework: framework,
+                                              isTweak: !framework, isEnabled: true))
+            } catch {
+                failures.append("\(name) — \(error.localizedDescription)")
             }
-        } catch {
-            errorInfo = error.localizedDescription
-            errorShow = true            
-            return
+        }
+        if !failures.isEmpty {
+            errorInfo = failures.joined(separator: "\n")
+            errorShow = true
         }
     }
 }

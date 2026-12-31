@@ -1,5 +1,5 @@
-/* Localized interface strings. English is the fallback for missing keys. */
-"FeG-e5-LJl.text" = "Спасибо, что выбрали SideStore!\n\nРегулярные пожертвования помогают команде развивать SideStore.";
-"yEi-L6-kQ8.normalTitle" = "Стать спонсором";
+/* Русская локализация */
+"FeG-e5-LJl.text" = "Спасибо, что пользуетесь SideStore!\n\nПодписка на Patreon помогает нам развивать SideStore. Спасибо за поддержку!";
+"yEi-L6-kQ8.normalTitle" = "Поддержать на Patreon";
 "hov-Ce-LaM.normalTitle" = "Мы в Twitter";
 "VdY-7Q-amF.normalTitle" = "Мы в Instagram";

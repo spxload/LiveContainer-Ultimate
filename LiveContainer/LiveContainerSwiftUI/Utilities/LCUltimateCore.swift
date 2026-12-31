@@ -249,6 +249,7 @@ final class LCBuiltInThemeObserver: ObservableObject {
         refresh()
         let nc = NotificationCenter.default
         let names: [Notification.Name] = [
+            Notification.Name("LCATSettingsDidChangeNotification"),
             Notification.Name("com.lcanimetheme.settingsDidChange"),
             LCBuiltInModulesManager.themeModeDidChangeNotification,
             UIApplication.didBecomeActiveNotification
@@ -315,18 +316,18 @@ enum LCEditionInfo {
     static let stikJITVersion = "2.0.1"
 #else
     static let hasBuiltInStikJIT = false
-    static let stikJITVersion = "未包含 (Performance 版)"
+    static let stikJITVersion = "未包含 (Performance 版)".loc
 #endif
 
 #if LC_ULTIMATE_DEBUG
     static let isDebugEdition = true
-    static let editionName = "3.8.15 Ultimate Debug"
+    static let editionName = "3.8.18 Ultimate Debug"
 #elseif LC_ENABLE_BUILTIN_STIKJIT
     static let isDebugEdition = false
-    static let editionName = "3.8.15 Ultimate"
+    static let editionName = "3.8.18 Ultimate"
 #else
     static let isDebugEdition = false
-    static let editionName = "3.8.15 Performance"
+    static let editionName = "3.8.18 Performance"
 #endif
 
     static var defaultJITEnabler: JITEnablerType {
@@ -382,9 +383,9 @@ struct LCPairingFileStatus {
         if !isValidPlist { return "文件已损毁（非有效 Plist）".loc }
         switch kind {
         case .remotePairing:
-            return "有效 · RemotePairing（来源：%@）".localizeWithFormat(sourceLabel)
+            return "有效 · RemotePairing（来源：%@）".localizeWithFormat(String(describing: sourceLabel))
         case .dual:
-            return "有效 · 双格式（来源：%@）".localizeWithFormat(sourceLabel)
+            return "有效 · 双格式（来源：%@）".localizeWithFormat(String(describing: sourceLabel))
         case .lockdown:
             return "旧版 Lockdown 格式（StikJIT 2.0.1 需 RemotePairing，请用下方本机自配对）".loc
         case .unknown:
@@ -506,7 +507,7 @@ enum LCPairingFileManager {
                 if name.hasSuffix("_RPPairing.plist") || name.hasSuffix(".mobiledevicepairing") {
                     let url = sideStoreDocsDir.appendingPathComponent(name)
                     if !list.contains(where: { $0.0.path == url.path }) {
-                        list.append((url, "内置 SideStore (%@)".localizeWithFormat(name)))
+                        list.append((url, "内置 SideStore (%@)".localizeWithFormat(String(describing: name))))
                     }
                 }
             }
@@ -858,7 +859,16 @@ enum LCLoopbackPolicy: Int, CaseIterable, Identifiable {
     }
 
     static let storageKey = "LCUltimateLoopbackPolicy"
-    static let sideStoreAutoCheckKey = "LCUltimateSideStoreAutoCheckLoopback"
+    // A legacy default of true must not force a VPN before SideStore can try Lockdown.
+    static var sideStoreAutoCheckKey: String {
+        if #available(iOS 26.4, *) { return "LCUltimateSideStoreOptInVPNPreflightV2" }
+        return "LCUltimateSideStoreAutoCheckLoopback"
+    }
+
+    static var sideStoreAutoCheckDefault: Bool {
+        if #available(iOS 26.4, *) { return false }
+        return true
+    }
 
     static var current: LCLoopbackPolicy {
         get {
@@ -877,7 +887,7 @@ enum LCLoopbackPolicy: Int, CaseIterable, Identifiable {
         get {
             let defaults = LCUtils.appGroupUserDefault
             if defaults.object(forKey: sideStoreAutoCheckKey) == nil {
-                return true
+                return sideStoreAutoCheckDefault
             }
             return defaults.bool(forKey: sideStoreAutoCheckKey)
         }
@@ -945,11 +955,11 @@ struct LCLoopbackProbeResult {
 
         switch source {
         case "proxy_loopback":
-            return ipPart.isEmpty ? "代理本地回环已通（%@）".localizeWithFormat(protocolSummary) : "代理本地回环已通（%@，%@）".localizeWithFormat(ipPart, protocolSummary)
+            return ipPart.isEmpty ? "代理本地回环已通（%@）".localizeWithFormat(String(describing: protocolSummary)) : "代理本地回环已通（%@，%@）".localizeWithFormat(String(describing: ipPart), String(describing: protocolSummary))
         case "localdevvpn":
-            return ipPart.isEmpty ? "LocalDevVPN 已连接（%@）".localizeWithFormat(protocolSummary) : "LocalDevVPN 已连接（%@，%@）".localizeWithFormat(ipPart, protocolSummary)
+            return ipPart.isEmpty ? "LocalDevVPN 已连接（%@）".localizeWithFormat(String(describing: protocolSummary)) : "LocalDevVPN 已连接（%@，%@）".localizeWithFormat(String(describing: ipPart), String(describing: protocolSummary))
         case "other_vpn_no_loopback":
-            return ipPart.isEmpty ? "检测到代理/VPN，但 10.7.0.1 回环未通".loc : "检测到代理/VPN（%@），但 10.7.0.1 回环未通".localizeWithFormat(ipPart)
+            return ipPart.isEmpty ? "检测到代理/VPN，但 10.7.0.1 回环未通".loc : "检测到代理/VPN（%@），但 10.7.0.1 回环未通".localizeWithFormat(String(describing: ipPart))
         default:
             return "未检测到 10.7.0.1 本地回环".loc
         }
@@ -1108,7 +1118,7 @@ final class LCLocalDevVPNCoordinator: ObservableObject {
         if let resumeClassicMode {
             pendingClassicMode = resumeClassicMode
             pendingFromShortcut = true
-            pendingResumeMessage = "已触发快捷指令「%@」，等待飞行模式 + LocalDevVPN 回调启动游戏...".localizeWithFormat(customName ?? LCCellularJITSettings.shortcutName)
+            pendingResumeMessage = "已触发快捷指令「%@」，等待飞行模式 + LocalDevVPN 回调启动游戏...".localizeWithFormat(String(describing: customName ?? LCCellularJITSettings.shortcutName))
         }
         UIApplication.shared.open(url)
         return true
@@ -1125,7 +1135,7 @@ final class LCLocalDevVPNCoordinator: ObservableObject {
         pendingClassicMode = nil
         pendingSideStoreURL = resumeSideStoreURL
         pendingFromShortcut = true
-        pendingResumeMessage = "已触发快捷指令「%@」，等待飞行模式回环就绪后进入 SideStore...".localizeWithFormat(customName ?? LCCellularJITSettings.shortcutName)
+        pendingResumeMessage = "已触发快捷指令「%@」，等待飞行模式回环就绪后进入 SideStore...".localizeWithFormat(String(describing: customName ?? LCCellularJITSettings.shortcutName))
         UIApplication.shared.open(url)
         return true
     }
@@ -1165,7 +1175,7 @@ final class LCLocalDevVPNCoordinator: ObservableObject {
                 self.executePendingLaunchNow()
             } else if self.pendingFromShortcut {
                 let targetName = LCCellularJITSettings.shortcutName
-                self.pendingResumeMessage = "快捷指令「%@」已返回，但 10.7.0.1 本地回环暂未连通，请确认快捷指令已开启飞行模式并连接 LocalDevVPN。".localizeWithFormat(targetName)
+                self.pendingResumeMessage = "快捷指令「%@」已返回，但 10.7.0.1 本地回环暂未连通，请确认快捷指令已开启飞行模式并连接 LocalDevVPN。".localizeWithFormat(String(describing: targetName))
             }
         }
     }
@@ -1510,7 +1520,7 @@ struct LCUltimateDiagnosticSnapshot {
 
         return LCUltimateDiagnosticSnapshot(
             editionName: LCEditionInfo.editionName,
-            appVersion: (info["CFBundleShortVersionString"] as? String) ?? "3.8.15",
+            appVersion: (info["CFBundleShortVersionString"] as? String) ?? "3.8.18",
             bundleID: (info["CFBundleIdentifier"] as? String) ?? "",
             iosVersion: iosVersion,
             physicalMemoryBytes: (raw["physicalMemoryBytes"] as? NSNumber)?.uint64Value ?? ProcessInfo.processInfo.physicalMemory,
@@ -1875,12 +1885,12 @@ final class LCBackgroundKeepAliveManager: NSObject, ObservableObject {
 @MainActor
 final class LCAppListHostCoordinator {
     static let shared = LCAppListHostCoordinator()
-    var hostView: LCAppListView?
+    weak var hostView: LCAppListViewController?
     weak var mainSceneSession: UISceneSession?
 
     private init() {}
 
-    func registerHost(_ view: LCAppListView) {
+    func registerHost(_ view: LCAppListViewController) {
         guard LCBuiltInModulesManager.isQuickSwitcherBundled else { return }
         hostView = view
     }

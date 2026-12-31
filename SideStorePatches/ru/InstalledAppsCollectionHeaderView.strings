@@ -1,3 +1,3 @@
-/* Localized interface strings. English is the fallback for missing keys. */
-"zhW-Re-WNf.text" = "Установлено";
-"iMf-wr-wRV.normalTitle" = "Обновить всё";
+/* Русская локализация */
+"zhW-Re-WNf.text" = "Установленные";
+"iMf-wr-wRV.normalTitle" = "Продлить все";
