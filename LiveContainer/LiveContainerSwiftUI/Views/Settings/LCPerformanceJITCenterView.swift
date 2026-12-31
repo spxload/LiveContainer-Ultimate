@@ -1896,7 +1896,7 @@ struct LCCellularAirplaneShortcutView: View {
                 Button("刷新网络与回环状态".loc) {
                     refreshProbe()
                 }
-                .disabled(isProbing || checkingDevice)
+                .disabled(isProbing)
             } header: {
                 Text("实时网络检测".loc)
             } footer: {
