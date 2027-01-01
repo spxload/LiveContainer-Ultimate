@@ -6,6 +6,7 @@ permissions:
   contents: read
 jobs:
   sidestore-lab:
+    if: "!startsWith(github.event.head_commit.message, 'Repackage run 53154367337')"
     runs-on: macos-26-intel
     timeout-minutes: 55
     steps:
@@ -27,6 +28,7 @@ jobs:
           retention-days: 1
           compression-level: 0
   build-ultimate:
+    if: "!startsWith(github.event.head_commit.message, 'Repackage run 53154367337')"
     name: Build StikPairFFI + LiveContainer 3.8.19 (Ultimate + ThemeMod)
     # Xcode 27.2 is the first stable toolchain used by the iPhone Duo build.
     # Keep the runner explicit so this cannot silently fall back to an iOS 26 SDK.
@@ -208,7 +210,16 @@ jobs:
           compression-level: 0
   combine:
     needs: [build-ultimate, sidestore-lab]
-    runs-on: macos-26-intel
+    # The pinned conversion tool is arm64 only. The Intel SideStore build is fine.
+    runs-on: xcode-27
+    permissions:
+      contents: read
+      actions: read
+    if: >-
+      !cancelled() &&
+      ((needs.build-ultimate.result == 'success' && needs.sidestore-lab.result == 'success') ||
+       (startsWith(github.event.head_commit.message, 'Repackage run 53154367337') &&
+        needs.build-ultimate.result == 'skipped' && needs.sidestore-lab.result == 'skipped'))
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -218,13 +229,18 @@ jobs:
         with:
           name: host-lab
           path: build/host
+          github-token: ${{ github.token }}
+          run-id: ${{ startsWith(github.event.head_commit.message, 'Repackage run 53154367337') && '53154367337' || github.run_id }}
       - uses: actions/download-artifact@v4
         with:
           name: guest-lab
           path: build/guest
+          github-token: ${{ github.token }}
+          run-id: ${{ startsWith(github.event.head_commit.message, 'Repackage run 53154367337') && '53154367337' || github.run_id }}
       - name: Check lab packaging and assemble the test IPA
         run: |
           set -euo pipefail
+          test "$(uname -m)" = arm64
           python3 -B tests/quiet/check_package.py
           python3 -B scripts/package_quiet.py build/host/LiveContainer-SideStore-3.8.19-Ultimate-ThemeMod.ipa build/guest/SideStore-Lab.ipa
           cd dist/quiet-lab
