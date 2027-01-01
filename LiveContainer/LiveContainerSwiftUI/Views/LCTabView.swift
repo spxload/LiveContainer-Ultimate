@@ -235,7 +235,7 @@ struct LCTabView: View {
             )
             if let err, !err.isEmpty {
                 DispatchQueue.main.async {
-                    self.errorInfo = "内置 StikDebug 启用多任务 JIT 失败：%@".localizeWithFormat(String(describing: err))
+                    self.errorInfo = "内置 StikDebug 启用多任务 JIT 失败：\(err)"
                     self.errorShow = true
                 }
             }

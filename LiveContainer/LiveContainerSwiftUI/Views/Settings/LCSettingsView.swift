@@ -43,7 +43,7 @@ enum JITEnablerType : Int, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .StikDebugBuiltIn: "StikDebug (内置 3.3.0 · 自动脚本/协议拦截)".loc
+        case .StikDebugBuiltIn: "StikDebug (内置 3.4.0 · 自动脚本/协议拦截)".loc
         case .StikJITHeadless: "StikJIT (内置 · 纯净快速)".loc
         case .StikJIT: "StikDebug (外置备用)".loc
         case .StikJITLC: "StikDebug (Another LiveContainer/Multitask)"
@@ -77,7 +77,7 @@ struct LCSettingsView: View {
     @AppStorage("LCOpenWebPageWithoutAsking") var silentOpenWebPage = false
     @AppStorage("LCDontSignApp", store: LCUtils.appGroupUserDefault) var dontSignApp = false
     @AppStorage("LCStrictHiding", store: LCUtils.appGroupUserDefault) var strictHiding = false
-    @AppStorage("LCClassicAppRows", store: LCUtils.appGroupUserDefault) private var classicRows = false
+    @AppStorage("LCAppListLayout", store: LCUtils.appGroupUserDefault) private var appListLayout = LCAppListLayout.initial
     @AppStorage("LCIconColumns", store: LCUtils.appGroupUserDefault) private var iconColumns = LCAppGridLayout.defaultColumns
     @AppStorage("darkModeIcon", store: LCUtils.appGroupUserDefault) var darkModeIcon = false
     
@@ -331,7 +331,7 @@ struct LCSettingsView: View {
                             Button {
                                 LCUtils.openStikDebug(multitask: true)
                             } label: {
-                                Label("打开内置 StikDebug 3.3.0（多任务浮窗）".loc, systemImage: "ladybug.fill")
+                                Label("打开内置 StikDebug 3.4.0（多任务浮窗）".loc, systemImage: "ladybug.fill")
                             }
                         }
                         NavigationLink {
@@ -377,8 +377,12 @@ struct LCSettingsView: View {
                     NavigationLink("lc.addOns.tabs".loc) {
                         LCTabManagementView()
                     }
-                    Toggle("lc.settings.classicAppRows".loc, isOn: $classicRows)
-                    if !classicRows {
+                    Picker("lc.appList.layout".loc, selection: $appListLayout) {
+                        ForEach(LCAppListLayout.allCases, id: \.self) { mode in
+                            Text(mode.title).tag(mode)
+                        }
+                    }
+                    if appListLayout == .grid {
                         Stepper("lc.settings.iconColumns %lld".localizeWithFormat(iconColumns), value: $iconColumns, in: 3...(SharedModel.isPhone ? 6 : 10))
                     }
 
@@ -489,8 +493,6 @@ struct LCSettingsView: View {
                 
                 VStack{
                     Text(LCUtils.getVersionInfo())
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
                         .foregroundStyle(.gray)
                         .onTapGesture(count: 5) {
                             sharedModel.developerMode = true
@@ -506,53 +508,53 @@ struct LCSettingsView: View {
                             Text("lc.settings.injectLCItself".loc)
                         }
                         Toggle(isOn: $ignoreJITOnLaunch) {
-                            Text("Ignore JIT on Launching App".loc)
+                            Text("Ignore JIT on Launching App")
                         }
                         Toggle(isOn: $keepSelectedWhenQuit) {
-                            Text("Keep Selected App when Quit".loc)
+                            Text("Keep Selected App when Quit")
                         }
                         Toggle(isOn: $waitForDebugger) {
-                            Text("Wait For Debugger".loc)
+                            Text("Wait For Debugger")
                         }
                         Toggle(isOn: $sharePrivateDataWithLiveProcess) {
-                            Text("Allow Private Data access from LiveProcess".loc)
+                            Text("Allow Private Data access from LiveProcess")
                         }
                         Toggle(isOn: $disableLiveProcessWatchdog) {
-                            Text("Disable LiveProcess watchdog termination".loc)
+                            Text("Disable LiveProcess watchdog termination")
                         }
                         Button {
                             export()
                         } label: {
-                            Text("Export Cert".loc)
+                            Text("Export Cert")
                         }
                         Button {
                             exportDyld()
                         } label: {
-                            Text("Export Dyld".loc)
+                            Text("Export Dyld")
                         }
                         Button {
                             Task { await nukeSideStore() }
                         } label: {
-                            Text("Nuke SideStore".loc)
+                            Text("Nuke SideStore")
                         }
                         Button {
                             exportMainBundle()
                         } label: {
-                            Text("Export Main Bundle".loc)
+                            Text("Export Main Bundle")
                         }
                         Button {
                             resetSymbolOffsets()
                         } label: {
-                            Text("Reset Symbol Offsets".loc)
+                            Text("Reset Symbol Offsets")
                         }
                         Button {
                             presentFLEXOverlay()
                         } label: {
-                            Text("Show FLEX Overlay".loc)
+                            Text("Show FLEX Overlay")
                         }
                         .disabled(NSClassFromString("FLEXManager") == nil)
                     } header: {
-                        Text("Developer Settings".loc)
+                        Text("Developer Settings")
                     } footer: {
                         Text("lc.settings.injectLCItselfDesc".loc)
                     }
@@ -839,7 +841,7 @@ struct LCSettingsView: View {
                 }
                 
                 guard let data = item as? Data else {
-                    errorInfo = "Failed to decode certificate data".loc
+                    errorInfo = "Failed to decode certificate data"
                     errorShow = true
                     return
                 }
@@ -876,7 +878,7 @@ struct LCSettingsView: View {
         }
         
         guard let url = URL(string: "\(storeScheme.lowercased())://certificate?callback_template=livecontainer%3A%2F%2Fcertificate%3Fcert%3D%24%28BASE64_CERT%29%26password%3D%24%28PASSWORD%29") else {
-            errorInfo = "Failed to initialize certificate import URL.".loc
+            errorInfo = "Failed to initialize certificate import URL."
             errorShow = true
             return
         }
@@ -965,6 +967,9 @@ private struct LCQuickSwitcherModuleSettingsView: View {
         .tint(themeObserver.tintColor ?? .blue)
 
         if guestFloatingSwitcherEnabled {
+            if #available(iOS 16.1, *) {
+                LCQuickSwitcherTaskToggle()
+            }
             Picker(selection: $guestFloatingSwitcherTriggerMode) {
                 Text("lc.settings.floatingSwitcherTrigger.doubleTap".loc).tag(0)
                 Text("lc.settings.floatingSwitcherTrigger.twoFingerHold".loc).tag(3)

@@ -1,2 +1,2 @@
-/* Русская локализация */
-"rNs-2O-k3V.text" = "Что нового";
+/* Localized interface strings. English is the fallback for missing keys. */
+"rNs-2O-k3V.text" = "Обновление дневника";

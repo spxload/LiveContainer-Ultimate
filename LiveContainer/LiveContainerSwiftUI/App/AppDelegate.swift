@@ -6,6 +6,9 @@ import Intents
         
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? ) -> Bool {
         LCOnDevicePairingController.shared.registerBackgroundTask()
+        #if os(iOS) && !targetEnvironment(macCatalyst)
+        LCQuietTrial.shared.register()
+        #endif
         Task { @MainActor in
             LCBackgroundKeepAliveManager.shared.syncWithPreference()
         }
@@ -55,6 +58,12 @@ import Intents
 
 class SceneDelegate: NSObject, UIWindowSceneDelegate, ObservableObject { // Make SceneDelegate conform ObservableObject
     var window: UIWindow?
+
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        #if os(iOS) && !targetEnvironment(macCatalyst)
+        LCQuietTrial.shared.activated()
+        #endif
+    }
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         self.window = (scene as? UIWindowScene)?.keyWindow

@@ -10,6 +10,13 @@
 extern "C" {
 #endif
 
+// Diagnostic only. Nonnegative result = profile count. One expiry per embedded profile. 0 = unknown, -1 = ambiguous.
+uint64_t stikpair_profile_generation(void);
+void stikpair_cancel_profile_check(void);
+int32_t stikpair_profile_count(uint32_t ipv4_host_order, uint16_t port,
+    const uint8_t *data, size_t len, const uint8_t *templates, size_t templates_len,
+    int64_t *expiries, size_t count, uint64_t generation);
+
 typedef void (*StikPairReadyCb)(void *ctx,
                                 const char *service_id,
                                 uint16_t port,

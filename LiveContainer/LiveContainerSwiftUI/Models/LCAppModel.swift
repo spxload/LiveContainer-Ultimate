@@ -4,6 +4,7 @@ import Combine
 @MainActor
 @objc(LCAppModelDelegate)
 protocol LCAppModelDelegate: AnyObject {
+    func appDidLaunch()
     func closeNavigationView()
     func jitLaunch(appName: String, classicMode: UInt) async
     func jitLaunch(withScript script: String, appName: String, classicMode: UInt) async
@@ -168,8 +169,10 @@ public class LCAppModel: NSObject, ObservableObject, Identifiable {
     public var shouldLaunchInMultitaskMode : Bool {
         get {
             if #available(iOS 16.0, *) {
-                return uiIsMultitaskModeSpecificed == .yes ||
-                (uiIsMultitaskModeSpecificed == .default && UserDefaults.standard.bool(forKey: "LCLaunchInMultitaskMode"))
+                if uiIsMultitaskModeSpecificed != .default { return uiIsMultitaskModeSpecificed == .yes }
+                // QuickSwitcher needs a LiveProcess from the first launch onward.
+                return UserDefaults.standard.bool(forKey: "LCLaunchInMultitaskMode") ||
+                    (LCSwitcherCatalogManager.preservesTasks && appInfo.defaultClassicMode == 0)
             } else {
                 return false
             }
@@ -411,6 +414,7 @@ public class LCAppModel: NSObject, ObservableObject, Identifiable {
 
         await MainActor.run {
             isAppRunning = false
+            delegate?.appDidLaunch()
         }
     }
     

@@ -8,7 +8,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-REPO = "https://github.com/spxload/LiveContainer-Ultimate"
+REPO = "https://github.com/123huaiyy/LiveContainer-Ultimate"
 BUNDLE = "com.kdt.livecontainer"
 CHANNELS = {"ultimate": "Ultimate", "ultimate-thememod": "Ultimate-ThemeMod"}
 BASE = "Payload/LiveContainer.app/"
@@ -41,7 +41,7 @@ def generate(directory, tag, notes):
             info = plistlib.loads(ipa.read(BASE + "Info.plist"))
             version = info["CFBundleShortVersionString"]
             build = info["CFBundleVersion"]
-            if tag != f"v{version}.{revision}-ultimate" or build != f"3818.{revision}":
+            if tag != f"v{version}.{revision}-ultimate" or build != f"3819.{revision}":
                 raise ValueError(f"Tag or revision mismatch: {tag}, {version}, {build}")
             if (info["CFBundleIdentifier"] != BUNDLE or info["LCUpdateEdition"] != channel
                     or path.name != f"LiveContainer-SideStore-{version}-{edition}.ipa"
@@ -55,7 +55,7 @@ def generate(directory, tag, notes):
                     downloadURL=f"{REPO}/releases/download/{tag}/{path.name}",
                     size=path.stat().st_size, sha256=hashlib.sha256(path.read_bytes()).hexdigest())
         app = dict(name=name, bundleIdentifier=BUNDLE, developerName="123huaiyy",
-                   localizedDescription=f"{edition} · Русская версия LiveContainer со встроенными SideStore и StikDebug",
+                   localizedDescription=f"{edition} · LiveContainer + SideStore + StikDebug",
                    iconURL=icon, versions=[item], appPermissions=perms)
         source = dict(name=name, identifier=BUNDLE, iconURL=icon,
                       sourceURL=f"{REPO}/releases/latest/download/{channel}.json",

@@ -19,6 +19,7 @@ __attribute__((swift_attr("@Sendable")))
 @end
 
 @protocol RefreshClient
+- (void)quietRoute:(NSString *)route port:(NSInteger)port host:(NSString *)host write:(BOOL)write deadline:(double)deadline reply:(void (^)(NSString *, NSInteger, NSInteger))reply;
 - (void)refreshAllAppsWithIdentifier:(NSString*)identifier mangledTypeName:(NSString *)mangledTypeName;
 @end
 

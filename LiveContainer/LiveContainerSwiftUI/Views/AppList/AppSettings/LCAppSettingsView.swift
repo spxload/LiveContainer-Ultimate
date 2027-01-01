@@ -50,9 +50,17 @@ struct LCAppSettingsView: View {
         Form {
             Section {
                 HStack {
-                    Text("lc.appSettings.bundleId".loc)
+                    Text("lc.jitlessDiag.bundleId".loc)
                     Spacer()
-                    Text(appInfo.relativeBundlePath)
+                    Text(model.bundleIdentifier)
+                        .foregroundColor(.gray)
+                        .multilineTextAlignment(.trailing)
+                        .textSelection(.enabled)
+                }
+                HStack {
+                    Text("lc.appSettings.version".loc)
+                    Spacer()
+                    Text(model.version)
                         .foregroundColor(.gray)
                         .multilineTextAlignment(.trailing)
                         .textSelection(.enabled)
@@ -63,6 +71,17 @@ struct LCAppSettingsView: View {
                     TextField("lc.appSettings.remarkPlaceholder".loc, text: $model.uiRemark)
                         .foregroundColor(.gray)
                         .multilineTextAlignment(.trailing)
+                }
+            }
+
+            Section {
+                HStack {
+                    Text("lc.appSettings.bundleId".loc)
+                    Spacer()
+                    Text(appInfo.relativeBundlePath)
+                        .foregroundColor(.gray)
+                        .multilineTextAlignment(.trailing)
+                        .textSelection(.enabled)
                 }
                 if !model.uiIsShared {
                     Menu {
@@ -159,7 +178,7 @@ struct LCAppSettingsView: View {
                         Spacer()
                         if let scriptVal = model.jitLaunchScriptJs, !scriptVal.isEmpty {
                             let label: String = {
-                                if scriptVal == "auto" { return "自动匹配 (StikDebug 规则)".loc }
+                                if scriptVal == "auto" { return "自动匹配 (StikDebug 规则)" }
                                 if scriptVal == "/Frameworks/StikJIT.framework/universal.js" { return "universal.js" }
                                 if scriptVal == "/Frameworks/StikJIT.framework/legacy.js" { return "legacy.js" }
                                 if scriptVal == "/Geode.js" { return "Geode.js" }

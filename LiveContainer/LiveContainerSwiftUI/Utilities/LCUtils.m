@@ -395,7 +395,7 @@
 #else
     NSString *edition = @"Performance";
 #endif
-    return [NSString stringWithFormat:[LCSharedUtils localizedAppStringForKey:@"Version %@-%@ (%@)"],
+    return [NSString stringWithFormat:@"Version %@-%@ (%@)",
             NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"],
             NSBundle.mainBundle.infoDictionary[@"LCVersionInfo"],
             edition];

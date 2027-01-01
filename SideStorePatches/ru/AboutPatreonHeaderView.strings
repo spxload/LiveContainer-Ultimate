@@ -1,5 +1,5 @@
-/* Русская локализация */
-"FeG-e5-LJl.text" = "Спасибо, что пользуетесь SideStore!\n\nПодписка на Patreon помогает нам развивать SideStore. Спасибо за поддержку!";
-"yEi-L6-kQ8.normalTitle" = "Поддержать на Patreon";
-"hov-Ce-LaM.normalTitle" = "Мы в Twitter";
-"VdY-7Q-amF.normalTitle" = "Мы в Instagram";
+/* Localized interface strings. English is the fallback for missing keys. */
+"FeG-e5-LJl.text" = "Спасибо за использование SideStore！\n\nПодписные спонсоры могут поддерживать постоянное обслуживание и улучшение команды разработчиков SideStore。";
+"yEi-L6-kQ8.normalTitle" = "И будьте спонсором!";
+"hov-Ce-LaM.normalTitle" = "Следите за нами в Twitter!";
+"VdY-7Q-amF.normalTitle" = "Следуйте за нами в Instagram!";

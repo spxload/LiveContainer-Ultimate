@@ -1,7 +1,7 @@
-name: SideStore source compatibility check
+name: Quiet Lab 3.8.19.1
 on:
   push:
-    branches: ['lab/sidestore-6c257acf']
+    branches: ['lab/quiet-38191']
 permissions:
   contents: read
 jobs:
@@ -21,8 +21,218 @@ jobs:
         run: bash scripts/build_sidestore_lab.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: SideStore-source-comparison
-          path: dist/ss-lab/
+          name: guest-lab
+          path: dist/ss-lab/SideStore-Lab.ipa
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+  build-ultimate:
+    name: Build StikPairFFI + LiveContainer 3.8.19 (Ultimate + ThemeMod)
+    # Xcode 27.2 is the first stable toolchain used by the iPhone Duo build.
+    # Keep the runner explicit so this cannot silently fall back to an iOS 26 SDK.
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Xcode
+        uses: maxim-lobanov/setup-xcode@v1.6.0
+        with:
+          xcode-version: '27.2'
+
+      - name: Verify iPhone Duo SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          sdk_version="$(xcrun --sdk iphoneos --show-sdk-version)"
+          case "$sdk_version" in
+            27.*) echo "Using iPhoneOS SDK $sdk_version for iPhone Duo" ;;
+            *) echo "Expected iPhoneOS 27.x SDK, got $sdk_version" >&2; exit 1 ;;
+          esac
+
+      - name: Test embedded SideStore pairing recovery with synthetic records
+        run: |
+          xcrun --sdk macosx clang -fobjc-arc -framework Foundation scripts/test_embedded_pairing.m -o "$RUNNER_TEMP/test_pairing"
+          "$RUNNER_TEMP/test_pairing"
+
+      - name: Verify grid order migration and hidden app separation
+        run: |
+          set -eu
+          cp LiveContainer/LiveContainerSwiftUI/Models/LCAppGridOrder.swift "$RUNNER_TEMP/grid.swift"
+          cat >> "$RUNNER_TEMP/grid.swift" <<'SWIFT'
+
+          let suite = UUID().uuidString
+          let defaults = UserDefaults(suiteName: suite)!
+          defer { defaults.removePersistentDomain(forName: suite) }
+          defaults.set("custom", forKey: "LCAppSortType")
+          defaults.set(["b", "a", "b", "gone"], forKey: "LCCustomSortOrder")
+          let grid = LCAppGridOrder(hidden: false, defaults: defaults, canWrite: true)
+          let hidden = LCAppGridOrder(hidden: true, defaults: defaults, canWrite: true)
+          let secondary = LCAppGridOrder(hidden: false, defaults: defaults, canWrite: false)
+          precondition(grid.restore(["a", "b", "c"], id: { $0 }) == ["b", "a", "c"])
+          precondition(hidden.restore(["a", "b"], id: { $0 }) == ["a", "b"])
+          secondary.save(["c"])
+          precondition(defaults.stringArray(forKey: "LCAppGridOrder") == ["b", "a", "c"])
+          defaults.removeObject(forKey: "LCCustomSortOrder")
+          precondition(grid.restore(["c", "a", "b"], id: { $0 }) == ["b", "a", "c"])
+          defaults.set(["b", "a", "c"], forKey: "LCCustomSortOrder")
+          grid.save(["c", "b", "a"])
+          hidden.save(["a", "b"])
+          secondary.save(["a"])
+          precondition(grid.restore(["a", "b", "c"], id: { $0 }) == ["c", "b", "a"])
+          print("Grid migration, drag persistence and hidden order passed")
+          SWIFT
+          xcrun swift "$RUNNER_TEMP/grid.swift"
+
+      - name: Check cached StikPairFFI.xcframework
+        id: sp-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: dist/StikPairFFI.xcframework
+          key: stikpair-ffi-standard-v1-ios15-${{ hashFiles('StikPairFFI/**') }}
+
+      - name: Install Rust iOS arm64 target
+        if: steps.sp-cache.outputs.cache-hit != 'true'
+        run: |
+          echo "DEVELOPER_DIR=$(xcode-select -p)" >> "$GITHUB_ENV"
+          rustup target add aarch64-apple-ios
+
+      - name: Cache Rust build artifacts
+        if: steps.sp-cache.outputs.cache-hit != 'true'
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: StikPairFFI
+
+      - name: Build StikPairFFI.xcframework
+        if: steps.sp-cache.outputs.cache-hit != 'true'
+        run: |
+          chmod +x StikPairFFI/build_xcframework.sh
+          bash StikPairFFI/build_xcframework.sh "$PWD/dist/StikPairFFI.xcframework"
+
+      - name: Save StikPairFFI before archive
+        if: steps.sp-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: dist/StikPairFFI.xcframework
+          key: ${{ steps.sp-cache.outputs.cache-primary-key }}
+
+      - name: Restore LiveContainer Dependencies cache (StikJIT 2.0.1)
+        uses: actions/cache@v4
+        with:
+          path: LiveContainer/Dependencies
+          key: lc-deps-stikjit-201-public-v2
+
+      - name: Prepare LiveContainer Dependencies
+        working-directory: LiveContainer
+        run: bash .github/prepare_dependencies.sh
+
+      - name: Copy StikPairFFI.xcframework into LiveContainer/Dependencies
+        run: |
+          rm -rf LiveContainer/Dependencies/StikPairFFI.xcframework
+          cp -R dist/StikPairFFI.xcframework LiveContainer/Dependencies/StikPairFFI.xcframework
+          ls -la LiveContainer/Dependencies
+          ls -la LiveContainer/Dependencies/StikPairFFI.xcframework
+
+      - name: Check out LCAnimeTheme v1.4.4 sources
+        uses: actions/checkout@v4
+        with:
+          repository: 123huaiyy/LCAnimeTheme
+          ref: 4e97764290a2bed54e6e41e8ed838daf9d0a50bc
+          path: dist/theme-src
+          persist-credentials: false
+
+      - name: Build LCAnimeTheme with light and dark presets
+        run: |
+          set -euo pipefail
+          git -C dist/theme-src apply "$GITHUB_WORKSPACE/scripts/LCAnimeTheme-system.patch"
+          DEVELOPER_DIR="$(xcode-select -p)" bash dist/theme-src/scripts/build.sh
+
+      - name: Fetch pinned public 3.8.18.3 companion components
+        run: |
+          curl --fail --location --silent --show-error --retry 4 --retry-all-errors \
+            "https://github.com/123huaiyy/LiveContainer-Ultimate/releases/download/v3.8.18.3-ultimate/LiveContainer-SideStore-3.8.18-Ultimate-ThemeMod.ipa" \
+            -o dist/3.8.18.3-ThemeMod.ipa
+
+      - name: Avoid duplicate SDK 27 recursive lock declarations
+        shell: bash
+        run: |
+          set -eu
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          header=Path("LiveContainer/LiveContainer/utils.h")
+          lines=header.read_text().splitlines(keepends=True)
+          for n,kind in [(16,"unlock"),(17,"trylock")]:
+              sym="os_unfair_recursive_lock_"+kind
+              local="lc_compat_"+sym
+              decl=lines[n-1]
+              if sym not in decl or ";" not in decl: raise ValueError("Unexpected lock declaration location")
+              decl=decl.replace(sym,local,1).replace(";",' __asm__("_'+sym+'");',1)
+              lines[n-1]=decl+"\n#define "+sym+" "+local+"\n"
+          header.write_text("".join(lines))
+          PY
+
+      - name: Archive Ultimate Edition (Built-in StikJIT 2.0.1 + StikDebug 3.4.0)
+        run: |
+          set -o pipefail
+          grep -q "lc_compat_os_unfair_recursive_lock_unlock" LiveContainer/LiveContainer/utils.h
+          mkdir -p build/logs
+          xcodebuild archive \
+            -project LiveContainer/LiveContainer.xcodeproj \
+            -scheme LiveContainer \
+            -sdk iphoneos \
+            -arch arm64 \
+            -configuration Release \
+            -derivedDataPath "$PWD/build/dd-ultimate" \
+            -archivePath "$PWD/build/archive-ultimate" \
+            -xcconfig "$PWD/scripts/xcconfig/ultimate.xcconfig" \
+            2>&1 | tee build/logs/ultimate.log | tail -n 100 || { grep -m 40 "error:" build/logs/ultimate.log; exit 1; }
+
+      - name: Assemble and verify Ultimate and ThemeMod
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 4 --retry-all-errors --max-time 300 -o dist/session-base.ipa "https://github.com/123huaiyy/LiveContainer-Ultimate/releases/download/v3.8.19.1-ultimate/LiveContainer-SideStore-3.8.19-Ultimate.ipa"
+          python3 scripts/package_host.py
+          python3 scripts/verify_ipas.py dist/releases/LiveContainer-SideStore-3.8.19-Ultimate.ipa \
+            dist/releases/LiveContainer-SideStore-3.8.19-Ultimate-ThemeMod.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: host-lab
+          path: dist/releases/LiveContainer-SideStore-3.8.19-Ultimate-ThemeMod.ipa
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+  combine:
+    needs: [build-ultimate, sidestore-lab]
+    runs-on: macos-26-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: host-lab
+          path: build/host
+      - uses: actions/download-artifact@v4
+        with:
+          name: guest-lab
+          path: build/guest
+      - name: Check lab packaging and assemble the test IPA
+        run: |
+          set -euo pipefail
+          python3 -B tests/quiet/check_package.py
+          python3 -B scripts/package_quiet.py build/host/LiveContainer-SideStore-3.8.19-Ultimate-ThemeMod.ipa build/guest/SideStore-Lab.ipa
+          cd dist/quiet-lab
+          shasum -a 256 Quiet-Lab.ipa > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Quiet-Lab
+          path: dist/quiet-lab/
           if-no-files-found: error
           retention-days: 7
           compression-level: 0

@@ -5,6 +5,7 @@
 // callback with the service identifier, port, and TXT records; the Swift side
 // publishes them via `NetService` (mDNSResponder), needing only Local Network.
 
+mod profile_check;
 use std::ffi::{c_char, c_void, CStr, CString};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::ptr;

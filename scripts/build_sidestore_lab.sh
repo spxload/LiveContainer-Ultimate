@@ -15,6 +15,7 @@ src="$lab/SideStore-patched"
 bash SideStorePatches/apply_sidestore_patches.sh "$src"
 git -C "$src" apply --unidiff-zero --check "$root/SideStorePatches/sidestore-quiet-host-profile.patch"
 git -C "$src" apply --unidiff-zero "$root/SideStorePatches/sidestore-quiet-host-profile.patch"
+python3 "$root/SideStorePatches/Quiet/prepare.py" "$src"
 (
   cd "$src"
   # As in the upstream Ultimate build, exclude this alternate icon set.

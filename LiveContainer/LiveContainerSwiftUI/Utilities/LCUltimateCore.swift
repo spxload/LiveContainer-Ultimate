@@ -316,7 +316,7 @@ enum LCEditionInfo {
     static let stikJITVersion = "2.0.1"
 #else
     static let hasBuiltInStikJIT = false
-    static let stikJITVersion = "未包含 (Performance 版)".loc
+    static let stikJITVersion = "未包含 (Performance 版)"
 #endif
 
 #if LC_ULTIMATE_DEBUG
@@ -383,9 +383,9 @@ struct LCPairingFileStatus {
         if !isValidPlist { return "文件已损毁（非有效 Plist）".loc }
         switch kind {
         case .remotePairing:
-            return "有效 · RemotePairing（来源：%@）".localizeWithFormat(String(describing: sourceLabel))
+            return "有效 · RemotePairing（来源：\(sourceLabel)）"
         case .dual:
-            return "有效 · 双格式（来源：%@）".localizeWithFormat(String(describing: sourceLabel))
+            return "有效 · 双格式（来源：\(sourceLabel)）"
         case .lockdown:
             return "旧版 Lockdown 格式（StikJIT 2.0.1 需 RemotePairing，请用下方本机自配对）".loc
         case .unknown:
@@ -498,16 +498,16 @@ enum LCPairingFileManager {
     private static func allSideStoreCandidates() -> [(url: URL, label: String)] {
         let fm = FileManager.default
         var list: [(URL, String)] = [
-            (sideStoreRemoteRPURL, "内置 SideStore (RemoteRP)".loc),
-            (sideStorePairingURL, "内置 SideStore (ALTPairingFile)".loc),
-            (sideStoreLockdownURL, "内置 SideStore (Lockdown)".loc),
+            (sideStoreRemoteRPURL, "内置 SideStore (RemoteRP)"),
+            (sideStorePairingURL, "内置 SideStore (ALTPairingFile)"),
+            (sideStoreLockdownURL, "内置 SideStore (Lockdown)"),
         ]
         if let items = try? fm.contentsOfDirectory(atPath: sideStoreDocsDir.path) {
             for name in items.sorted() {
                 if name.hasSuffix("_RPPairing.plist") || name.hasSuffix(".mobiledevicepairing") {
                     let url = sideStoreDocsDir.appendingPathComponent(name)
                     if !list.contains(where: { $0.0.path == url.path }) {
-                        list.append((url, "内置 SideStore (%@)".localizeWithFormat(String(describing: name))))
+                        list.append((url, "内置 SideStore (\(name))"))
                     }
                 }
             }
@@ -1063,11 +1063,11 @@ struct LCLoopbackProbeResult {
 
         switch source {
         case "proxy_loopback":
-            return ipPart.isEmpty ? "代理本地回环已通（%@）".localizeWithFormat(String(describing: protocolSummary)) : "代理本地回环已通（%@，%@）".localizeWithFormat(String(describing: ipPart), String(describing: protocolSummary))
+            return ipPart.isEmpty ? "代理本地回环已通（\(protocolSummary)）" : "代理本地回环已通（\(ipPart)，\(protocolSummary)）"
         case "localdevvpn":
-            return ipPart.isEmpty ? "LocalDevVPN 已连接（%@）".localizeWithFormat(String(describing: protocolSummary)) : "LocalDevVPN 已连接（%@，%@）".localizeWithFormat(String(describing: ipPart), String(describing: protocolSummary))
+            return ipPart.isEmpty ? "LocalDevVPN 已连接（\(protocolSummary)）" : "LocalDevVPN 已连接（\(ipPart)，\(protocolSummary)）"
         case "other_vpn_no_loopback":
-            return ipPart.isEmpty ? "检测到代理/VPN，但 10.7.0.1 回环未通".loc : "检测到代理/VPN（%@），但 10.7.0.1 回环未通".localizeWithFormat(String(describing: ipPart))
+            return ipPart.isEmpty ? "检测到代理/VPN，但 10.7.0.1 回环未通".loc : "检测到代理/VPN（\(ipPart)），但 10.7.0.1 回环未通"
         default:
             return "未检测到 10.7.0.1 本地回环".loc
         }
@@ -1211,7 +1211,7 @@ final class LCLocalDevVPNCoordinator: ObservableObject {
         pendingFromShortcut = false
         pendingSideStoreURL = resumeSideStoreURL
         pendingResumeMessage = resumeSideStoreURL.isEmpty
-            ? "等待 LocalDevVPN 连接完成后立即打开内置 SideStore...".loc
+            ? "等待 LocalDevVPN 连接完成后立即打开内置 SideStore..."
             : "等待 LocalDevVPN 连接完成后自动进入 SideStore 并一键刷新...".loc
         UIApplication.shared.open(url)
         return true
@@ -1229,7 +1229,7 @@ final class LCLocalDevVPNCoordinator: ObservableObject {
         if let resumeClassicMode {
             pendingClassicMode = resumeClassicMode
             pendingFromShortcut = true
-            pendingResumeMessage = "已触发快捷指令「%@」，等待飞行模式 + LocalDevVPN 回调启动游戏...".localizeWithFormat(String(describing: customName ?? LCCellularJITSettings.shortcutName))
+            pendingResumeMessage = "已触发快捷指令「\(customName ?? LCCellularJITSettings.shortcutName)」，等待飞行模式 + LocalDevVPN 回调启动游戏..."
         }
         UIApplication.shared.open(url)
         return true
@@ -1246,7 +1246,7 @@ final class LCLocalDevVPNCoordinator: ObservableObject {
         pendingClassicMode = nil
         pendingSideStoreURL = resumeSideStoreURL
         pendingFromShortcut = true
-        pendingResumeMessage = "已触发快捷指令「%@」，等待飞行模式回环就绪后进入 SideStore...".localizeWithFormat(String(describing: customName ?? LCCellularJITSettings.shortcutName))
+        pendingResumeMessage = "已触发快捷指令「\(customName ?? LCCellularJITSettings.shortcutName)」，等待飞行模式回环就绪后进入 SideStore..."
         UIApplication.shared.open(url)
         return true
     }
@@ -1286,7 +1286,7 @@ final class LCLocalDevVPNCoordinator: ObservableObject {
                 self.executePendingLaunchNow()
             } else if self.pendingFromShortcut {
                 let targetName = LCCellularJITSettings.shortcutName
-                self.pendingResumeMessage = "快捷指令「%@」已返回，但 10.7.0.1 本地回环暂未连通，请确认快捷指令已开启飞行模式并连接 LocalDevVPN。".localizeWithFormat(String(describing: targetName))
+                self.pendingResumeMessage = "快捷指令「\(targetName)」已返回，但 10.7.0.1 本地回环暂未连通，请确认快捷指令已开启飞行模式并连接 LocalDevVPN。"
             }
         }
     }
@@ -2008,6 +2008,13 @@ final class LCAppListHostCoordinator {
 }
 
 enum LCSwitcherCatalogManager {
+    static var preservesTasks: Bool {
+        let settings = LCUtils.appGroupUserDefault
+        return settings.bool(forKey: "LCQuickSwitcherMultitask") &&
+            (settings.object(forKey: "LCGuestFloatingSwitcherEnabled") as? Bool ?? true) &&
+            LCBuiltInModulesManager.isQuickSwitcherBundled
+    }
+
     static let catalogKey = "LCSwitcherAppsCatalog"
     private static let syncQueue = DispatchQueue(label: "com.kdt.livecontainer.switcher.catalog", qos: .utility)
 
@@ -2228,17 +2235,6 @@ final class LCSwitcherMultitaskIPC {
 
         guard action == "launchApp", !bundleName.isEmpty else { return }
 
-        if #available(iOS 16.1, *), !containerFolder.isEmpty {
-            if MultitaskWindowManager.openExistingAppWindow(dataUUID: containerFolder) {
-                return
-            }
-        }
-        if #available(iOS 16.0, *), !containerFolder.isEmpty {
-            if MultitaskDockManager.shared.bringMultitaskViewToFront(uuid: containerFolder) {
-                return
-            }
-        }
-
         let host = LCAppListHostCoordinator.shared.hostView
 
         if bundleName == "builtinSideStore" {
@@ -2282,11 +2278,31 @@ final class LCSwitcherMultitaskIPC {
             }
         }
 
-        let canMultitask = (appModel.appInfo.defaultClassicMode == 0)
+        let preserve = LCSwitcherCatalogManager.preservesTasks
+        let canMultitask = appModel.appInfo.defaultClassicMode == 0
+        if preserve && (!canMultitask || appModel.uiIsMultitaskModeSpecificed == .no) {
+            if multitaskMode == .virtualWindow, #available(iOS 16.0, *) {
+                MultitaskDockManager.shared.minimizeAllWindows(except: nil)
+            }
+            host?.showError("lc.multitask.singleOnly".loc)
+            return
+        }
+
+        // Reuse the actual running container after the usual visibility and lock checks.
+        var target = containerFolder
+        if target.isEmpty && preserve && multitaskMode == .virtualWindow, #available(iOS 16.0, *) {
+            target = MultitaskDockManager.shared.soleRunningContainer(for: bundleName) ?? ""
+        }
+        if target.isEmpty { target = appModel.uiSelectedContainer?.folderName ?? appModel.uiDefaultDataFolder ?? "" }
+        if !target.isEmpty {
+            guard appModel.uiContainers.contains(where: { $0.folderName == target }) else { return }
+            if #available(iOS 16.1, *), MultitaskWindowManager.openExistingAppWindow(dataUUID: target) { return }
+            if #available(iOS 16.0, *), MultitaskDockManager.shared.bringMultitaskViewToFront(uuid: target) { return }
+        }
         do {
             try await appModel.runApp(
-                multitask: canMultitask ? true : false,
-                containerFolderName: containerFolder.isEmpty ? nil : containerFolder
+                multitask: canMultitask,
+                containerFolderName: target.isEmpty ? nil : target
             )
         } catch {
             NSLog("[LCUltimate] Switcher multitask launch failed: %@", error.localizedDescription)

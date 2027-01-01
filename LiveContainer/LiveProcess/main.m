@@ -19,6 +19,8 @@
 @end
 @implementation LiveProcessHandler
 static NSExtensionContext *extensionContext;
+static NSDictionary *quietTicket;
+static pid_t quietHostPID;
 static NSDictionary *retrievedAppInfo;
 + (NSExtensionContext *)extensionContext {
     return extensionContext;
@@ -58,7 +60,7 @@ int LiveProcessMain(int argc, char *argv[]) {
         return payloadEntry(argc, argv, _envp, _apple);
     }
     
-    NSLog(@"Retrieved app info: %@", appInfo);
+    if (!appInfo[@"quietV1"]) NSLog(@"Retrieved app info: %@", appInfo);
     // Set LiveContainer's home path
     setenv("LP_HOME_PATH", getenv("HOME"), 1);
     const char *overrideHomePath = [appInfo[@"lcHomePath"] fileSystemRepresentation];
@@ -84,6 +86,18 @@ int LiveProcessMain(int argc, char *argv[]) {
         if(access && bookmarkedUrls.count > 0) {
             [lcUserDefaults setObject:bookmarkedUrls.firstObject.path forKey:@"specifiedSideStoreContainerPath"];
         }
+        BOOL quiet = [appInfo[@"quietV1"] isEqual:@YES];
+        if (quiet) {
+            if (!access || bookmarks.count != 1 || !appInfo[@"endpoint"] ||
+                ![bookmarkedUrls.firstObject.lastPathComponent isEqual:@"SideStore"]) return 1;
+            BOOL matched = quietTicket && [quietTicket[@"id"] isEqual:appInfo[@"ticket"]];
+            if (appInfo[@"ticket"] && !matched) return 1;
+            if (quietHostPID <= 0) return 1;
+            setenv("LC_QUIET_LIVEPROCESS_V1", "1", 1);
+            setenv("LC_QUIET_PID", [@(quietHostPID) stringValue].UTF8String, 1);
+            if (matched && [quietTicket[@"write"] boolValue]) setenv("LC_QUIET_WRITE", "1", 1);
+            else unsetenv("LC_QUIET_WRITE");
+        }
         NSXPCListenerEndpoint* endpoint = appInfo[@"endpoint"];
 
         NSXPCConnection* connection = [[NSXPCConnection alloc] initWithListenerEndpoint:endpoint];
@@ -92,6 +106,17 @@ int LiveProcessMain(int argc, char *argv[]) {
             NSLog(@"interrupted!!!");
         };
         
+        if (quiet) {
+            // No authorization survives a dead host or the end of this request.
+            void (^closed)(void) = ^{
+                unsetenv("LC_QUIET_LIVEPROCESS_V1");
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    [LiveProcessHandler.extensionContext completeRequestReturningItems:@[] completionHandler:nil];
+                });
+            };
+            connection.invalidationHandler = closed;
+            connection.interruptionHandler = ^{ [LiveProcessSideStoreHandler.shared.connection invalidate]; };
+        }
         [connection activate];
         
         NSObject<RefreshServer>* proxy = [connection remoteObjectProxy];
@@ -136,9 +161,17 @@ int NSExtensionMain(int argc, char *argv[], char *envp[], char *apple[]) {
 
     NSString *appGroup = LCSharedUtils.appGroupID;
 
+    quietHostPID = expectedHostPID;
     BOOL isBuiltInStikJITSpawn = NO;
     if (appGroup.length > 0 && ![appGroup isEqualToString:@"Unknown"]) {
         NSUserDefaults *shared = [[NSUserDefaults alloc] initWithSuiteName:appGroup];
+        NSString *key = [NSString stringWithFormat:@"LCQuietTicket.%d",expectedHostPID];
+        NSDictionary *candidate = [shared dictionaryForKey:key];
+        double remaining = [candidate[@"deadline"] doubleValue] - NSProcessInfo.processInfo.systemUptime;
+        if (remaining > 0 && remaining <= 25 && [candidate[@"id"] isKindOfClass:NSString.class]) {
+            quietTicket = candidate;
+            [shared removeObjectForKey:key];
+        }
         NSNumber *spawnHost = [shared objectForKey:@"LCBuiltInStikJITSpawnHostPID"];
         NSNumber *spawnTS = [shared objectForKey:@"LCBuiltInStikJITSpawnTimestamp"];
         double nowTS = CFAbsoluteTimeGetCurrent();
@@ -150,7 +183,7 @@ int NSExtensionMain(int argc, char *argv[], char *envp[], char *apple[]) {
         }
     }
 
-    if (!isBuiltInStikJITSpawn) {
+    if (!isBuiltInStikJITSpawn && !quietTicket) {
         NSString *service = LCLivePlugInServiceName(appGroup, expectedHostPID);
         mach_port_t port = MACH_PORT_NULL;
         kern_return_t status = bootstrap_look_up(bootstrap_port, service.UTF8String, &port);

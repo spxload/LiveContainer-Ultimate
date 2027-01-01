@@ -20,6 +20,11 @@
 static LiveProcessSideStoreHandler* handler = nil;
 void installSideStoreHooks(void);
 
+@protocol LCQuietGuestAPI
++ (void)runRoute:(NSString *)route port:(NSInteger)port host:(NSString *)host write:(BOOL)write
+        deadline:(double)deadline reply:(void (^)(NSString *, NSInteger, NSInteger))reply;
+@end
+
 @implementation SideStoreClient
 
 + (SideStoreClient*)shared {
@@ -56,12 +61,28 @@ void installSideStoreHooks(void);
     [handler.server finishedLaunching];
 }
 
+- (void)quietRoute:(NSString *)route port:(NSInteger)port host:(NSString *)host write:(BOOL)write
+          deadline:(double)deadline reply:(void (^)(NSString *, NSInteger, NSInteger))reply {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        Class<LCQuietGuestAPI> service = (Class<LCQuietGuestAPI>)NSClassFromString(@"LCQuietGuest");
+        const char *hostPID = getenv("LC_QUIET_PID");
+        if (!handler || !getenv("LC_QUIET_LIVEPROCESS_V1") ||
+            !hostPID || handler.connection.processIdentifier != atoi(hostPID) ||
+            (write && !getenv("LC_QUIET_WRITE")) ||
+            ![(Class)service respondsToSelector:@selector(runRoute:port:host:write:deadline:reply:)]) {
+            reply(@"unsupported",0,0);
+            return;
+        }
+        [service runRoute:route port:port host:host write:write deadline:deadline reply:reply];
+    });
+}
+
 - (void) relaunchLC {
     [LCSharedUtils launchToGuestAppWithClassicMode:0];
 }
 
 - (void)refreshAllAppsWithIdentifier:(NSString*)identifier mangledTypeName:(NSString *)mangledTypeName {
-    if(!handler) {
+    if(!handler || getenv("LC_QUIET_LIVEPROCESS_V1")) {
         return;
     }
     [self performRefreshForRealWithIdentifier:identifier mangledTypeName:mangledTypeName server:handler.server];
