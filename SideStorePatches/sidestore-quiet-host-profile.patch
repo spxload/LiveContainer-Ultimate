@@ -1,0 +1,17 @@
+--- a/SideStore/Core/Operations/PipelineOperations/RefreshAppOperation.swift
++++ b/SideStore/Core/Operations/PipelineOperations/RefreshAppOperation.swift
+@@ -24,2 +24,3 @@
+-        guard let profiles = self.context.provisioningProfiles else {
+-            throw OperationError.invalidParameters("RefreshAppOperation.execute: self.context.provisioningProfiles is nil")
++        guard let profiles = self.context.provisioningProfiles,
++              let hostProfile = profiles[self.context.targetBundleIdentifier] else {
++            throw OperationError.invalidParameters("RefreshAppOperation.execute: missing main app profile")
+@@ -63 +64 @@
+-            try self.updateInstalledApp(for: appBundle, profiles: profiles, in: dbContext)
++            try self.updateInstalledApp(for: appBundle, hostProfile: hostProfile, profiles: profiles, in: dbContext)
+@@ -70 +71 @@
+-    private func updateInstalledApp(for appBundle: ALTApplication, profiles: [String: ALTProvisioningProfile], in dbContext: NSManagedObjectContext) throws -> InstalledApp {
++    private func updateInstalledApp(for appBundle: ALTApplication, hostProfile: ALTProvisioningProfile, profiles: [String: ALTProvisioningProfile], in dbContext: NSManagedObjectContext) throws -> InstalledApp {
+@@ -77 +78 @@
+-        installedApp.update(provisioningProfile: profiles.values.first!)
++        installedApp.update(provisioningProfile: hostProfile)
