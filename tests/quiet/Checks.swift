@@ -17,6 +17,7 @@ typealias Renew=QuietRenewal
         reads+=1
         if mode=="readfail" && reads>2 {throw Renew.Failure.device}
         if mode=="race" && reads==2 {installed[0].uuid=UUID()}
+        if mode=="identical" {return installed + installed}
         return installed
     }
     func fetch(team:String,identifiers:[String])async throws->[Profile]{
@@ -43,7 +44,9 @@ typealias Renew=QuietRenewal
             ("success",.verified,2,2),("inactive",.inactive,0,0),("dry",.wouldRenew,0,0),
             ("insufficientTime",.interrupted,0,0),("timeAfterExtension",.interrupted,1,1),
             ("expiryWhileWaiting",.expired,0,0),
-            ("offline",.unavailable,0,0),("noProfile",.missing,0,0),("duplicate",.missing,0,0),
+            ("offline",.unavailable,0,0),("noProfile",.missing,0,0),("duplicate",.unconfirmed,1,0),
+            ("identical",.verified,2,2),("oldCopies",.verified,2,2),("expiredOnly",.expired,0,0),
+            ("manyLive",.ambiguous,0,0),("sameExpiryLive",.ambiguous,0,0),("sameUUIDBadData",.incompatible,0,0),
             ("expired",.expired,0,0),("new",.tooEarly,0,0),("boundary",.verified,1,1),
             ("cancel",.interrupted,0,0),("signedOut",.noSession,0,0),("portalError",.portal,0,0),
             ("wrongTeam",.incompatible,0,0),("wrongDevice",.incompatible,0,0),
@@ -60,7 +63,13 @@ typealias Renew=QuietRenewal
             switch name {
             case "inactive": d.active=false
             case "noProfile":d.installed.removeLast()
-            case "duplicate":d.installed.append(d.installed[0])
+            case "duplicate":d.installed.append(d.installed[1])
+            case "oldCopies":d.installed += [Profile("host",-2),Profile("host.ext",0)]
+            case "expiredOnly":d.installed = [Profile("host",-1),Profile("host",0),Profile("host.ext",1)]
+            case "manyLive":d.installed += [Profile("host",6)]
+            case "sameExpiryLive":d.installed += [Profile("host",2)]
+            case "sameUUIDBadData":
+                var extra=d.installed[0];extra.data=Data([8]);d.installed.append(extra)
             case "expired":d.installed[0].expirationDate=base
             case "new","boundary":d.installed=[Profile("host",6),Profile("host.ext",name=="new" ? 5:4)]
             case "wrongTeam":d.offered[1].teamIdentifier="X"
@@ -84,7 +93,7 @@ typealias Renew=QuietRenewal
             if name=="afterWriteCancel" {precondition(checkpoints.last?.outcome == .unconfirmed)}
             precondition(result.outcome==expected && result.verifiedCount==verified && d.calls.count==calls, "failed "+name+" "+result.outcome.rawValue)
             if calls==2{precondition(d.calls==["host.ext","host"])}
-            if ["dry","inactive","new","noProfile","offline","expired"].contains(name){precondition(d.portal==0)}
+            if ["dry","inactive","new","noProfile","offline","expired","manyLive","sameExpiryLive","sameUUIDBadData","expiredOnly"].contains(name){precondition(d.portal==0)}
             print("PASS",name)
         }
     }

@@ -63,11 +63,11 @@ enum LCProfileCheck {
                                                                format: .binary, options: 0) else { return result(-10) }
         guard !Task.isCancelled, generation() == id,
               LCRPOwnService.wifiAddress()?.s_addr == own.s_addr else { return nil }
-        var dates = [Int64](repeating:0, count:entries.count)
+        var dates = [StikPairProfileSummary](repeating:.init(), count:entries.count)
         let code = data.withUnsafeBytes { (record: UnsafeRawBufferPointer) in
             payload.withUnsafeBytes { (templates: UnsafeRawBufferPointer) in
                 dates.withUnsafeMutableBufferPointer { out in
-                    stikpair_profile_count(UInt32(bigEndian:target.ip.s_addr), port,
+                    stikpair_profile_summary(UInt32(bigEndian:target.ip.s_addr), port,
                         record.bindMemory(to: UInt8.self).baseAddress, record.count,
                         templates.bindMemory(to: UInt8.self).baseAddress, templates.count,
                         out.baseAddress, out.count, id)
@@ -75,8 +75,12 @@ enum LCProfileCheck {
             }
         }
         guard code >= 0 else { return result(code) }
-        return result(code, zip(entries,dates).map { entry, seconds in
-            LCRPReport.Profiles.Component(name:entry.0, seconds:seconds)
+        return result(code, zip(entries,dates).map { entry, row in
+            LCRPReport.Profiles.Component(name:entry.0, seconds:row.expires, total:Int(row.total),
+                                          expired:Int(row.expired), repeated:Int(row.repeated), remaining:Int(row.remaining),
+                                          earliest:row.earliest,latest:row.latest,templateValid:row.template_valid != 0,
+                                          exactCopies:Int(row.embedded_copy),matchingEntitlements:Int(row.matching_entitlements),
+                                          commonCertificate:Int(row.common_certificate))
         })
     }
 }

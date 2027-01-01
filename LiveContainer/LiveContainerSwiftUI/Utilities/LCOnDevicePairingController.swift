@@ -408,11 +408,11 @@ final class LCOnDevicePairingController: ObservableObject {
                     ))
                 } catch {
                     try? FileManager.default.removeItem(at: tmpOutURL)
-                    finalPhase = .failed("配对已握手成功，但保存配对文件失败：\(error.localizedDescription)")
+                    finalPhase = .failed("配对已握手成功，但保存配对文件失败：%@".localizeWithFormat(String(describing: error.localizedDescription)))
                 }
             } else {
                 try? FileManager.default.removeItem(at: tmpOutURL)
-                let msg = rawError.isEmpty ? "本机配对失败（错误码 \(rc)）" : rawError
+                let msg = rawError.isEmpty ? "本机配对失败（错误码 %@）".localizeWithFormat(String(describing: rc)) : rawError
                 finalPhase = .failed(msg)
             }
 
@@ -472,12 +472,12 @@ final class LCOnDevicePairingController: ObservableObject {
         phase = .showPin(pin)
         if #available(iOS 26.0, *), let task = bgTaskObject as? BGContinuedProcessingTask {
             task.progress.completedUnitCount = 50
-            task.updateTitle("LiveContainer 配对码：\(pin)", subtitle: "请在开发者模式配对弹窗中输入 \(pin)")
+            task.updateTitle("LiveContainer 配对码：%@".localizeWithFormat(String(describing: pin)), subtitle: "请在开发者模式配对弹窗中输入 %@".localizeWithFormat(String(describing: pin)))
         }
         notify(
             id: "lc.selfpair.pin",
-            title: "LiveContainer 配对验证码：\(pin)",
-            body: "请在系统设置 › 开发者模式中输入 6 位验证码：\(pin)"
+            title: "LiveContainer 配对验证码：%@".localizeWithFormat(String(describing: pin)),
+            body: "请在系统设置 › 开发者模式中输入 6 位验证码：%@".localizeWithFormat(String(describing: pin))
         )
     }
 

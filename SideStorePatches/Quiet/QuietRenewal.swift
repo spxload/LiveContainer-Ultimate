@@ -27,8 +27,29 @@ enum QuietRenewal {
         }
     }
 
+    // Never infer the profile chosen by iOS from ordering or the latest expiry.
+    // Only byte-identical copies can be collapsed. Never delete any records.
+    private static func resolve(_ records: [ALTProvisioningProfile], key: String, team: String,
+                                now: Date) -> (ALTProvisioningProfile?, Outcome) {
+        var byID = [UUID: ALTProvisioningProfile]()
+        for record in records where record.teamIdentifier == team && record.bundleIdentifier == key {
+            if let old = byID[record.uuid] {
+                guard old.data == record.data, old.expirationDate == record.expirationDate else {
+                    return (nil,.incompatible)
+                }
+            } else {
+                byID[record.uuid] = record
+            }
+        }
+        let remaining = byID.values.filter { $0.expirationDate > now }
+        guard remaining.count == 1 else {
+            return (nil, byID.isEmpty ? .missing : remaining.isEmpty ? .expired : .ambiguous)
+        }
+        return (remaining.first,.inactive)
+    }
+
     enum Outcome: String {
-        case inactive, busy, unavailable, missing, expired, tooEarly, wouldRenew, noSession
+        case inactive, busy, unavailable, missing, ambiguous, expired, tooEarly, wouldRenew, noSession
         case portal, incompatible, changed, install, unconfirmed, verified, interrupted
     }
     struct Report {
@@ -75,9 +96,8 @@ enum QuietRenewal {
         let start = now()
         var before = [String:ALTProvisioningProfile]()
         for (key, target) in unique {
-            let matches = initial.filter { $0.bundleIdentifier == key && $0.teamIdentifier == team }
-            guard matches.count == 1, let current = matches.first else { return result(.missing) }
-            guard current.expirationDate > start else { return result(.expired) }
+            let (candidate, reason) = resolve(initial, key:key, team:team, now:start)
+            guard let current = candidate else { return result(reason) }
             guard target.accepts(current, device:device, now:start) else { return result(.incompatible) }
             before[key] = current
         }
@@ -110,8 +130,8 @@ enum QuietRenewal {
         }
         func confirm(_ profiles: [ALTProvisioningProfile], expected: [String:ALTProvisioningProfile]) -> Bool {
             for (key, expectedProfile) in expected {
-                let matches = profiles.filter { $0.teamIdentifier == team && $0.bundleIdentifier == key }
-                guard matches.count == 1, let actual = matches.first, actual.uuid == expectedProfile.uuid,
+                let (candidate, _) = resolve(profiles, key:key, team:team, now:now())
+                guard let actual = candidate, actual.uuid == expectedProfile.uuid,
                       actual.expirationDate == expectedProfile.expirationDate, actual.data == expectedProfile.data,
                       unique[key]?.accepts(actual,device:device,now:now()) == true else { return false }
             }

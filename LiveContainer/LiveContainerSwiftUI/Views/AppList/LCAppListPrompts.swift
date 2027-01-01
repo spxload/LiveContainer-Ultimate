@@ -115,7 +115,7 @@ extension LCAppListViewController {
                 UserDefaults.standard.removeObject(forKey: "selected")
                 UserDefaults.standard.removeObject(forKey: "selectedContainer")
                 await MainActor.run {
-                    self.showError(failureMessage.isEmpty ? "内置 StikJIT / StikDebug 启动前检查失败。" : failureMessage)
+                    self.showError(failureMessage.isEmpty ? "内置 StikJIT / StikDebug 启动前检查失败。".loc : failureMessage)
                 }
             }
             return

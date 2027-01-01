@@ -33,6 +33,7 @@
 + (NSDictionary *)inspectHostEntitlementsAndMemory;
 + (NSDictionary *)inspectHostEntitlementsAndMemoryFast;
 + (NSDictionary *)detectLocalDevVPNInterface;
++ (NSDictionary *)localEchoControl;
 + (BOOL)hasActiveInteractiveJITForPID:(pid_t)pid;
 + (NSString *)spawnStikJITWithHostURLScheme:(NSString *)lcAppUrlScheme docPath:(NSString *)docPath script:(NSString *)script;
 + (NSString *)spawnStikJITWithHostURLScheme:(NSString *)lcAppUrlScheme

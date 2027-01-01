@@ -335,6 +335,8 @@ def verify_ipa(path: str, edition: str) -> None:
         assert "fetch" in info.get("UIBackgroundModes", []), "Background app refresh missing"
         assert "Payload/LiveContainer.app/PlugIns/LiveProcess.appex/Info.plist" in names
         quiet_strings = plistlib.loads(z.read("Payload/LiveContainer.app/ru.lproj/Localizable.strings"))
+        assert quiet_strings.get("measure.title") == "Полная диагностика"
+        assert all(quiet_strings.get("measure." + key) for key in ("run", "skip.disabled", "details", "matches", "range", "file"))
         assert all(quiet_strings.get("quiet." + key) for key in ("toggle", "count", "note", "noEcho"))
         assert all(quiet_strings.get("rp." + key) for key in ("test", "answered", "silent", "browse"))
         assert "_remotepairing._tcp" in info.get("NSBonjourServices", [])

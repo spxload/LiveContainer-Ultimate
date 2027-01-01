@@ -28,7 +28,17 @@ final class LCQuietTrial: ObservableObject {
     private var currentTask: BGAppRefreshTask?
     private var startTime: TimeInterval = 0
 
+    @Published private(set) var checking = false
+    @Published private(set) var measurements = LCConditionLog()
+    private let measurementKey = "LCQuietConditions.v1"
+    private var backgroundSample: LCConditionReport?
+    private var initialNetwork = LCNetworkSample()
+
     private init() {
+        if let data = defaults.data(forKey: measurementKey),
+           let log = try? JSONDecoder().decode(LCConditionLog.self, from:data), log.schema == 1 {
+            measurements = log
+        }
         readProfiles = defaults.bool(forKey: readKey)
         enabled = defaults.bool(forKey: enabledKey)
         guestEnabled = enabled && readProfiles && defaults.bool(forKey:guestKey) && supportsGuest
@@ -129,7 +139,7 @@ final class LCQuietTrial: ObservableObject {
     }
 
     private func start(_ task: BGAppRefreshTask) {
-        guard enabled, token == nil, plan.due(Date()) else {
+        guard enabled, token == nil, !checking, plan.due(Date()) else {
             task.setTaskCompleted(success: true)
             if enabled { schedule() }
             return
@@ -140,6 +150,8 @@ final class LCQuietTrial: ObservableObject {
         token = id
         currentTask = task
         startTime = ProcessInfo.processInfo.systemUptime
+        initialNetwork = Self.interfaces()
+        backgroundSample = sample(.background, .unspecified, initialNetwork)
         task.expirationHandler = {
             Task { @MainActor in LCQuietTrial.shared.finish(id, "expired") }
         }
@@ -158,6 +170,7 @@ final class LCQuietTrial: ObservableObject {
                 LCPairingEvidence.inspect()
             }.value
             guard !Task.isCancelled, self.token == id else { return }
+            self.backgroundSample?.pairing(evidence)
             guard evidence.remote || evidence.classic else {
                 self.finish(id, evidence.unreadable ? "unreadable" : "noPair")
                 return
@@ -165,6 +178,7 @@ final class LCQuietTrial: ObservableObject {
             guard Self.hasWiFiAndTunnel() else { self.finish(id, "network"); return }
             let probe = await LCLocalDevVPNCoordinator.probeLoopbackAsync()
             guard !Task.isCancelled, self.token == id else { return }
+            self.backgroundSample?.transport(probe)
             let result = probe.bothPeersMatch ? "echo" :
                 (probe.udpOK || probe.tcpSelfEchoOK || probe.tcpLockdownOK ? "partial" : "noEcho")
             let udp = probe.udpOK && probe.udpTrace.peer == "10.7.0.1"
@@ -172,17 +186,19 @@ final class LCQuietTrial: ObservableObject {
             let checks = [("UDP", udp), ("TCP", tcp), ("QueryType", probe.tcpLockdownOK)]
             let summary = checks.map { $0.0 + ($0.1 ? " ✓" : " −") }.joined(separator: "  ")
             var rp: LCRPReport?
-            if evidence.remote, Self.hasWiFiAndTunnel() {
+            if evidence.remote, Self.hasWiFiAndTunnel(), Self.interfaces().changed(from:self.initialNetwork) == false {
                 rp = await LCRPDiscovery.inspect(readProfiles: self.readProfiles)
             }
             guard !Task.isCancelled, self.token == id else { return }
             var detail = summary
+            var receipt: String?
             if guestOptIn && self.enabled && self.guestEnabled && self.readProfiles {
                 var status = "blocked"
                 if let job = LCQuietPolicy.TrialRequest.make(rp, write:writeOptIn && self.allowWrite,
                       started:self.startTime,now:ProcessInfo.processInfo.systemUptime,date:Date()),
                    UIApplication.shared.applicationState == .background,
-                   UIApplication.shared.isProtectedDataAvailable, Self.hasWiFiAndTunnel() {
+                   UIApplication.shared.isProtectedDataAvailable, Self.hasWiFiAndTunnel(),
+                   Self.interfaces().changed(from:self.initialNetwork) == false {
                     status = await withCheckedContinuation { continuation in
                         LCQuietIPC.start(job.route,port:job.port,write:job.write,deadline:job.deadline) { state,n,total in
                             continuation.resume(returning:job.receipt(state,n,total))
@@ -190,41 +206,134 @@ final class LCQuietTrial: ObservableObject {
                     }
                 }
                 guard !Task.isCancelled, self.token == id else { return }
+                receipt = status
                 detail += "\nSideStore · " + ("guest." + status).loc
             }
-            self.finish(id, result, transport: detail, rp: rp)
+            self.finish(id, result, transport: detail, rp: rp, guest: receipt)
         }
     }
 
     static func inspectManually() async -> LCRPReport {
-        guard shared.token == nil else { return .skipped("busy") }
+        guard shared.token == nil, !shared.checking else { return .skipped("busy") }
         guard hasWiFiAndTunnel() else { return .skipped("changed") }
+        shared.checking = true
+        defer { shared.checking = false }
         return await LCRPDiscovery.inspect(readProfiles: shared.readProfiles)
     }
 
-    private static func hasWiFiAndTunnel() -> Bool {
+    private static func hasWiFiAndTunnel() -> Bool { interfaces().ready }
+
+    private static func interfaces() -> LCNetworkSample {
+        var snapshot = LCNetworkSample()
         var list: UnsafeMutablePointer<ifaddrs>?
-        guard getifaddrs(&list) == 0, let first = list else { return false }
+        guard getifaddrs(&list) == 0, let first = list else { return snapshot }
         defer { freeifaddrs(first) }
-        var wifi = false, vpn = false
+        snapshot.known = true
         var cursor: UnsafeMutablePointer<ifaddrs>? = first
         while let item = cursor {
             let iface = item.pointee
             cursor = iface.ifa_next
             guard let addr = iface.ifa_addr, Int32(addr.pointee.sa_family) == AF_INET,
                   (iface.ifa_flags & UInt32(IFF_UP)) != 0, let name = iface.ifa_name else { continue }
-            let label = String(cString: name)
-            if label == "en0" { wifi = true }
-            if label.hasPrefix("utun") { vpn = true }
+            let ip = addr.withMemoryRebound(to:sockaddr_in.self, capacity:1) { $0.pointee.sin_addr.s_addr }
+            snapshot.add(String(cString:name), UInt32(bigEndian:ip))
         }
-        return wifi && vpn
+        return snapshot
+    }
+
+    func clearMeasurements() {
+        measurements = LCConditionLog()
+        defaults.removeObject(forKey:measurementKey)
+    }
+
+    private func append(_ sample: LCConditionReport) {
+        measurements.append(sample)
+        if let data = try? JSONEncoder().encode(measurements) {
+            defaults.set(data, forKey:measurementKey)
+        }
+    }
+
+    private func sample(_ trigger: LCConditionReport.Trigger, _ label: LCCondition,
+                        _ network: LCNetworkSample) -> LCConditionReport {
+        var report = LCConditionReport(trigger, label, network:network, read:readProfiles,
+                                       guest:guestEnabled, renewal:allowWrite)
+        report.protectedDataAvailable = UIApplication.shared.isProtectedDataAvailable
+        report.lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+        report.backgroundRefreshAvailable = UIApplication.shared.backgroundRefreshStatus == .available
+        report.liveProcessPresent = Bundle.main.builtInPlugInsURL.flatMap {
+            Bundle(url:$0.appendingPathComponent("LiveProcess.appex"))
+        } != nil
+        report.backgroundEnabled = enabled
+        report.labIncluded = supportsGuest
+        report.schedulerRegistered = identifier != nil
+        report.previousBackgroundRuns = plan.backgroundCount
+        report.minutesSinceWake = plan.last.map { Int(Date().timeIntervalSince($0)/60) }
+        report.nextRequestedInMinutes = plan.next.map { Int($0.timeIntervalSinceNow/60) }
+        return report
+    }
+
+    // Never invoke the guest, change VPN, or schedule work from this path.
+    func measure(_ label: LCCondition, returned: Bool = false) async -> Bool {
+        guard token == nil, !checking, !Task.isCancelled else { return false }
+        checking = true
+        defer { checking = false }
+        let start = ProcessInfo.processInfo.systemUptime
+        let network = Self.interfaces()
+        var entry = sample(returned ? .returned : .manual, label, network)
+        var rp: LCRPReport?
+        var result = "locked"
+        if entry.protectedDataAvailable == true {
+            let evidence = await Task.detached(priority:.utility) { LCPairingEvidence.inspect() }.value
+            guard !Task.isCancelled else { return false }
+            entry.pairing(evidence)
+            entry.fullScan = true
+            entry.host = await LCMeasurementHost.inspect()
+            guard !Task.isCancelled else { return false }
+            result = "network"
+            if !network.tunnels.isEmpty, Self.interfaces().changed(from:network) == false {
+                let tick = ProcessInfo.processInfo.systemUptime
+                let probe = await LCLocalDevVPNCoordinator.probeLoopbackAsync()
+                guard !Task.isCancelled else { return false }
+                entry.transport(probe)
+                entry.probeMs = Int((ProcessInfo.processInfo.systemUptime-tick)*1000)
+            }
+            if network.wifi, Self.interfaces().changed(from:network) == false {
+                let tick = ProcessInfo.processInfo.systemUptime
+                rp = await LCRPDiscovery.inspect(readProfiles:entry.readEnabled && readProfiles && evidence.remote,
+                                                  includeVPN:network.ready)
+                guard !Task.isCancelled else { return false }
+                entry.pairingMs = Int((ProcessInfo.processInfo.systemUptime-tick)*1000)
+                result = "completed"
+            }
+            // The DDI status helper uses the loopback transport. Never prepare,
+            // download, mount or start JIT as part of a measurement.
+            if !entry.readEnabled || !readProfiles { entry.ddi = .disabled }
+            else if !evidence.remote { entry.ddi = .noFile }
+            else if entry.host?.helper != true { entry.ddi = .noHelper }
+            else if !network.ready || rp?.attempts.contains(where:{ $0.path == "VPN" && $0.status == .answered }) != true {
+                entry.ddi = .noRoute
+            } else if Self.interfaces().changed(from:network) != false ||
+                      UIApplication.shared.applicationState != .active || !UIApplication.shared.isProtectedDataAvailable {
+                entry.ddi = .interrupted
+            } else {
+                let tick = ProcessInfo.processInfo.systemUptime
+                entry.ddi = await LCMeasurementHost.query()
+                entry.ddiMs = Int((ProcessInfo.processInfo.systemUptime-tick)*1000)
+            }
+        }
+        guard !Task.isCancelled else { return false }
+        entry.networkChanged = Self.interfaces().changed(from:network)
+        if entry.networkChanged == true || rp?.discovery == "changed" { result = "changed" }
+        entry.finish(result, ms:Int((ProcessInfo.processInfo.systemUptime-start)*1000), rp:rp, guest:nil)
+        append(entry)
+        return true
     }
 
     private func save() {
         if let data = try? JSONEncoder().encode(plan) { defaults.set(data, forKey: planKey) }
     }
 
-    private func finish(_ id: UUID, _ result: String, transport: String? = nil, rp: LCRPReport? = nil) {
+    private func finish(_ id: UUID, _ result: String, transport: String? = nil, rp: LCRPReport? = nil, guest: String? = nil) {
         guard token == id else { return }
         let task = currentTask
         token = nil
@@ -234,6 +343,13 @@ final class LCQuietTrial: ObservableObject {
         running = nil
         task?.expirationHandler = nil
         let ms = Int((ProcessInfo.processInfo.systemUptime - startTime) * 1000)
+        if var entry = backgroundSample, enabled {
+            entry.networkChanged = Self.interfaces().changed(from:initialNetwork)
+            entry.finish(result, ms:ms, rp:rp, guest:guest)
+            append(entry)
+        }
+        backgroundSample = nil
+        initialNetwork = LCNetworkSample()
         if enabled {
             plan.record(result, at: Date(), elapsed: ms, transport: transport, rp: rp)
             save()
@@ -242,9 +358,61 @@ final class LCQuietTrial: ObservableObject {
         task?.setTaskCompleted(success: result != "expired" && result != "stopped")
     }
 }
+
+private extension LCConditionReport {
+    mutating func pairing(_ evidence: LCPairingEvidence) {
+        remoteRecord = evidence.remote
+        classicRecord = evidence.classic
+        unreadableRecord = evidence.unreadable
+    }
+    mutating func transport(_ result: LCLoopbackProbeResult) {
+        udp = Echo(result.udpOK, result.udpTrace.peer, result.udpTrace.stage)
+        tcp = Echo(result.tcpSelfEchoOK, result.tcpTrace.peer, result.tcpTrace.stage)
+        lockdownQuery = result.tcpLockdownOK
+        lockdownStage = Echo(result.tcpLockdownOK, "", result.lockdownTrace.stage).stage
+    }
+}
 #endif
 
 #if os(iOS) && !targetEnvironment(macCatalyst)
+@MainActor
+private enum LCMeasurementHost {
+    static func inspect() async -> LCConditionReport.Host {
+        let state = await LCUltimateDiagnosticSnapshot.captureAsync(includeVPNProbe:false)
+        let groupID: String? = LCSharedUtils.appGroupID()
+        let group = groupID.flatMap {
+            FileManager.default.containerURL(forSecurityApplicationGroupIdentifier:$0)
+        }
+        let control = await Task.detached(priority:.utility) { () -> (Bool?,Bool?) in
+            let test = NSExtension.localEchoControl() as? [String:Any]
+            return (test?["udp"] as? Bool, test?["tcp"] as? Bool)
+        }.value
+        let os = ProcessInfo.processInfo.operatingSystemVersion
+        return .init(sideStore:UserDefaults.sideStoreExist(), appGroup:group != nil,
+                     helper:state.helperAvailable, bundledDDI:state.ddiBundledAvailable,
+                     cachedFiles:state.ddiCachedFilesCount, requiredFiles:state.ddiRequiredFilesCount,
+                     signedDebug:state.signedGetTaskAllow, profileDebug:state.profileGetTaskAllow,
+                     signedMemory:state.signedIncreasedMemory, profileMemory:state.profileIncreasedMemory,
+                     localUDP:control.0, localTCP:control.1,
+                     osMajor:os.majorVersion, osMinor:os.minorVersion, osPatch:os.patchVersion)
+    }
+
+    static func query() async -> LCConditionReport.DDI {
+        let path = LCPath.docPath.path
+        return await Task.detached(priority:.utility) { () -> LCConditionReport.DDI in
+            let result = NSExtension.runStikJITUtilityOperation("checkDDI", docPath:path, timeout:5.0) as? [String:Any]
+            if result?["success"] as? Bool == true {
+                guard let mounted = result?["ddiMounted"] as? Bool else { return .deviceOK }
+                return mounted ? .mounted : .unmounted
+            }
+            if result?["pairingSource"] as? String == "none" { return .noFile }
+            let reason = ((result?["reason"] as? String) ?? (result?["error"] as? String) ?? "").lowercased()
+            if reason.contains("timeout") || reason.contains("timed out") { return .timeout }
+            return reason.contains("pairing") ? .pairError : .deviceFailed
+        }.value
+    }
+}
+
 @MainActor
 struct LCQuietSection: View {
     @ObservedObject private var trial = LCQuietTrial.shared
@@ -267,8 +435,15 @@ struct LCQuietSection: View {
                 if read.timedOut { Text("profileCheck.timeout".loc).font(.caption) }
                 if let parts = read.components {
                     ForEach(parts, id: \.name) { part in
-                        let missing = part.seconds == -1 ? "profileCheck.multiple".loc : "profileCheck.unknown".loc
+                        let expired = (part.total ?? 0) > 0 && part.remaining == 0
+                        let missing = part.seconds == -1 ? "profileCheck.multiple".loc :
+                            (expired ? "profileCheck.allExpired".loc : "profileCheck.unknown".loc)
                         Text(part.name + " · " + (part.date?.formatted(date: .abbreviated, time: .shortened) ?? missing)).font(.caption)
+                        if let total = part.total, let old = part.expired, let repeats = part.repeated,
+                           let remaining = part.remaining, total > 1 {
+                            Text("profileCheck.detail".localizeWithFormat(total,old,repeats,remaining))
+                                .font(.caption2).foregroundColor(.secondary)
+                        }
                     }
                 } else if read.code >= 0 {
                     Text("profileCheck.latest".loc).font(.caption)
@@ -283,10 +458,6 @@ struct LCQuietSection: View {
 
     var body: some View {
         Section {
-            Toggle("profileCheck.toggle".loc, isOn: Binding(
-                get: { trial.readProfiles }, set: { trial.setReadProfiles($0) }
-            ))
-            if trial.readProfiles { Text("profileCheck.note".loc).font(.caption) }
             Button("rp.test".loc) {
                 checking = true
                 manual = nil
@@ -295,7 +466,7 @@ struct LCQuietSection: View {
                     checking = false
                 }
             }
-            .disabled(checking)
+            .disabled(checking || trial.checking)
             if checking { ProgressView() }
             if let report = manual { rows(report) }
             Toggle("quiet.toggle".loc, isOn: Binding(

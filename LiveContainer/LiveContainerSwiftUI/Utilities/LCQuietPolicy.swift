@@ -103,18 +103,20 @@ extension LCQuietPolicy {
                   (2...64).contains(parts.count), parts.first?.name == "LiveContainer",
                   parts.contains(where:{ $0.name == "LiveProcess" }),
                   Set(parts.map(\.name)).count == parts.count,
-                  parts.allSatisfy({ ($0.date ?? .distantPast) > date }),
+                  parts.allSatisfy({ $0.seconds == -1 || ($0.date ?? .distantPast) > date }),
                   ["Wi-Fi","localhost","VPN"].contains(read.path),
                   rp.attempts.contains(where:{ $0.path == read.path && $0.status == .answered && ($0.version ?? 0) > 0 })
             else { return nil }
+            // Multiple distinct candidates permit only a read-only diagnosis.
+            let unique = parts.allSatisfy { $0.seconds > 0 && ($0.remaining ?? 1) == 1 }
             let due = parts.contains { ($0.date ?? .distantFuture).timeIntervalSince(date) <= window }
-            return TrialRequest(route:read.path,port:Int(port),write:write && due,
+            return TrialRequest(route:read.path,port:Int(port),write:write && unique && due,
                                 deadline:started+24,maxCount:parts.count)
         }
 
         func receipt(_ name: String, _ verified: Int, _ requested: Int) -> String {
             let allowed = ["inactive","busy","unavailable","missing","expired","tooEarly","wouldRenew",
-                           "noSession","portal","incompatible","changed","install","unconfirmed",
+                           "ambiguous","noSession","portal","incompatible","changed","install","unconfirmed",
                            "verified","interrupted","unsupported","noGroup"]
             guard allowed.contains(name), (0...maxCount).contains(requested),
                   (0...requested).contains(verified), write || verified == 0 else { return "unconfirmed" }

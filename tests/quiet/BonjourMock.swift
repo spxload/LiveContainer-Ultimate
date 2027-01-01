@@ -38,7 +38,7 @@ class NetService {
 }
 enum MockOwn {
     static func wifiAddress()->in_addr?{in_addr(s_addr:inet_addr("192.0.2.1"))}
-    static func run(own:in_addr,port:UInt16)->LCRPReport{.init(discovery:"found",port:port,attempts:[])}
+    static func run(own:in_addr,port:UInt16,includeVPN:Bool)->LCRPReport{.init(discovery:"found",port:port,attempts:[])}
 }
 @main enum BrowserTests {
     @MainActor static func main() async {

@@ -66,7 +66,8 @@ def package():
         for edition in ("Ultimate", "Ultimate-ThemeMod"):
             if edition == "Ultimate-ThemeMod":
                 for name in MODS:
-                    (target / name).write_bytes(source.read(PREFIX + name))
+                    module = "mod-src" if "ModHub" in name else "quick-src"
+                    shutil.copy2(DIST / module / "dist" / Path(name).name, target / name)
                     (target / name).chmod(0o755)
                 theme = DIST / "theme-src/dist"
                 shutil.copy2(theme / "LCAnimeTheme.dylib", target / "Frameworks")

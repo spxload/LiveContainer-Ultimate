@@ -39,7 +39,15 @@ pub extern "C" fn stikpair_cancel_profile_check() {
 
 // Diagnostic dates only. Never treat embedded XML as proof of signature,
 // installation or selection of a particular profile by iOS.
-fn metadata(bytes: &[u8]) -> Option<(String, String, i64)> {
+struct Metadata {
+    id: String,
+    team: String,
+    expiry: i64,
+    entitlements: plist::Dictionary,
+    certificates: Vec<Vec<u8>>,
+}
+
+fn metadata(bytes: &[u8]) -> Option<Metadata> {
     if bytes.len() > 2_097_152 {
         return None;
     }
@@ -56,39 +64,110 @@ fn metadata(bytes: &[u8]) -> Option<(String, String, i64)> {
         return None;
     }
     let expires: std::time::SystemTime = dict.get("ExpirationDate")?.as_date()?.into();
-    Some((
-        id.into(),
-        team.into(),
-        expires
+    let certificates = dict
+        .get("DeveloperCertificates")
+        .and_then(plist::Value::as_array)
+        .into_iter()
+        .flatten()
+        .take(32)
+        .filter_map(plist::Value::as_data)
+        .filter(|bytes| !bytes.is_empty())
+        .map(|bytes| bytes.to_vec())
+        .collect();
+    Some(Metadata {
+        id: id.into(),
+        team: team.into(),
+        entitlements: ent.clone(),
+        certificates,
+        expiry: expires
             .duration_since(UNIX_EPOCH)
             .ok()?
             .as_secs()
             .try_into()
             .ok()?,
-    ))
+    })
 }
 
-// Preserve the caller's ordering, including apps sharing a profile.
-// Never infer which of several matching profiles iOS will choose.
-fn dates(templates: &[u8], count: usize, profiles: &[Vec<u8>]) -> Result<Vec<i64>, i32> {
+// Return aggregate counts only, preserving order even for shared profiles.
+// A non-expired record is still subject to the full SideStore validation.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ProfileSummary {
+    expires: i64,
+    total: u32,
+    expired: u32,
+    repeated: u32,
+    remaining: u32,
+    earliest: i64,
+    latest: i64,
+    template_valid: u32,
+    embedded_copy: u32,
+    matching_entitlements: u32,
+    common_certificate: u32,
+}
+
+fn summaries(
+    templates: &[u8],
+    count: usize,
+    profiles: &[Vec<u8>],
+    now: i64,
+) -> Result<Vec<ProfileSummary>, i32> {
     let list: plist::Value = plist::from_bytes(templates).map_err(|_| INTERNAL)?;
     let entries = list
         .as_array()
         .filter(|a| a.len() == count)
         .ok_or(INTERNAL)?;
-    let observed: Vec<_> = profiles.iter().filter_map(|p| metadata(p)).collect();
+    if profiles.len() > 1024 {
+        return Err(INTERNAL);
+    }
+    let observed: Vec<_> = profiles
+        .iter()
+        .filter_map(|p| Some((metadata(p)?, p.as_slice())))
+        .collect();
     Ok(entries
         .iter()
         .map(|value| {
-            let Some((id, team, _)) = value.as_data().and_then(metadata) else {
-                return 0;
+            let mut summary = ProfileSummary::default();
+            let Some(template) = value.as_data().and_then(metadata) else {
+                return summary;
             };
-            let mut matches = observed.iter().filter(|(a, t, _)| a == &id && t == &team);
-            match (matches.next(), matches.next()) {
-                (None, _) => 0,
-                (Some(entry), None) => entry.2,
-                _ => -1,
+            summary.template_valid = 1;
+            let mut distinct = std::collections::HashSet::new();
+            for (item, raw) in &observed {
+                if item.id != template.id || item.team != template.team {
+                    continue;
+                }
+                summary.total += 1;
+                if !distinct.insert(*raw) {
+                    summary.repeated += 1;
+                } else if item.expiry <= now {
+                    summary.expired += 1;
+                } else {
+                    summary.remaining += 1;
+                    // Diagnostic comparisons only. None select a profile or authorize writes.
+                    summary.expires = if summary.remaining == 1 {
+                        item.expiry
+                    } else {
+                        -1
+                    };
+                    summary.earliest = if summary.remaining == 1 {
+                        item.expiry
+                    } else {
+                        summary.earliest.min(item.expiry)
+                    };
+                    summary.latest = summary.latest.max(item.expiry);
+                    summary.embedded_copy += u32::from(value.as_data() == Some(*raw));
+                    summary.matching_entitlements +=
+                        u32::from(template.entitlements == item.entitlements);
+                    summary.common_certificate += u32::from(
+                        template
+                            .certificates
+                            .iter()
+                            .any(|c| item.certificates.contains(c)),
+                    );
+                }
             }
+            summary
         })
         .collect())
 }
@@ -156,16 +235,16 @@ async fn bounded<T>(
 
 /// # Safety
 /// Input buffers must remain readable for the call. expiries must have
-/// exclusive capacity for count i64s. IPv4 is host order.
+/// exclusive capacity for count ProfileSummary values. IPv4 is host order.
 #[no_mangle]
-pub unsafe extern "C" fn stikpair_profile_count(
+pub unsafe extern "C" fn stikpair_profile_summary(
     ip: u32,
     port: u16,
     data: *const u8,
     len: usize,
     templates: *const u8,
     templates_len: usize,
-    expiries: *mut i64,
+    expiries: *mut ProfileSummary,
     count: usize,
     generation: u64,
 ) -> i32 {
@@ -173,7 +252,7 @@ pub unsafe extern "C" fn stikpair_profile_count(
         return INTERNAL;
     }
     let output = std::slice::from_raw_parts_mut(expiries, count);
-    output.fill(0);
+    output.fill(ProfileSummary::default());
     if port == 0 || data.is_null() || !(1..=65536).contains(&len) {
         return RECORD;
     }
@@ -206,7 +285,11 @@ pub unsafe extern "C" fn stikpair_profile_count(
                         )
                         .map_err(|e| if e == TIMEOUT { stage.get() - 100 } else { e })?;
                     let total = i32::try_from(profiles.len()).map_err(|_| INTERNAL)?;
-                    Ok::<_, i32>((total, dates(templates, count, &profiles)?))
+                    let now = std::time::SystemTime::now()
+                        .duration_since(UNIX_EPOCH)
+                        .map_err(|_| INTERNAL)?
+                        .as_secs() as i64;
+                    Ok::<_, i32>((total, summaries(templates, count, &profiles, now)?))
                 })
                 .map_err(|_| INTERNAL)?
                 .join()
@@ -225,6 +308,80 @@ pub unsafe extern "C" fn stikpair_profile_count(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn dates(templates: &[u8], count: usize, profiles: &[Vec<u8>]) -> Result<Vec<i64>, i32> {
+        Ok(summaries(templates, count, profiles, 0)?
+            .into_iter()
+            .map(|x| x.expires)
+            .collect())
+    }
+
+    #[test]
+    fn nineteen_records_five_components() {
+        let mut input = vec![];
+        let mut installed = vec![];
+        for id in ["A.host", "A.launch", "A.live", "A.widget", "A.share"] {
+            input.push(plist::Value::Data(sample(id, "A", 2026)));
+            installed.push(sample(id, "A", 2026));
+            installed.push(sample(id, "A", 2027));
+            installed.push(sample(id, "A", 2027));
+        }
+        installed.extend([
+            sample("A.host", "B", 2028),
+            sample("A.else", "A", 2028),
+            sample("A.live", "A", 2028),
+            sample("A.*", "A", 2028),
+        ]);
+        let mut bytes = vec![];
+        plist::Value::Array(input)
+            .to_writer_binary(&mut bytes)
+            .unwrap();
+        assert_eq!(installed.len(), 19);
+        let before = summaries(&bytes, 5, &installed, 0).unwrap();
+        assert_eq!(before[2].embedded_copy, 1);
+        assert_eq!(before[2].matching_entitlements, 3);
+        assert_eq!(before[2].common_certificate, 0);
+        let result = summaries(&bytes, 5, &installed, 1767225600).unwrap();
+        assert_eq!(
+            result[0],
+            ProfileSummary {
+                expires: 1798761600,
+                total: 3,
+                expired: 1,
+                repeated: 1,
+                remaining: 1,
+                template_valid: 1,
+                earliest: 1798761600,
+                latest: 1798761600,
+                matching_entitlements: 1,
+                ..Default::default()
+            }
+        );
+        assert_eq!(
+            result[2],
+            ProfileSummary {
+                expires: -1,
+                total: 4,
+                expired: 1,
+                repeated: 1,
+                remaining: 2,
+                template_valid: 1,
+                earliest: 1798761600,
+                latest: 1830297600,
+                matching_entitlements: 2,
+                ..Default::default()
+            }
+        );
+        installed.reverse();
+        assert_eq!(
+            result,
+            summaries(&bytes, 5, &installed, 1767225600).unwrap()
+        );
+        assert!(summaries(&bytes, 5, &installed, 1893456000)
+            .unwrap()
+            .iter()
+            .all(|p| p.remaining == 0 && p.expires == 0));
+    }
 
     fn sample(id: &str, team: &str, year: u16) -> Vec<u8> {
         format!(
@@ -278,9 +435,12 @@ mod tests {
     #[test]
     fn malformed_record_stops_before_tcp() {
         let bad = b"invalid";
-        let mut expiry = [99i64; 5];
+        let mut expiry = [ProfileSummary {
+            expires: 99,
+            ..Default::default()
+        }; 5];
         let code = unsafe {
-            stikpair_profile_count(
+            stikpair_profile_summary(
                 0,
                 62027,
                 bad.as_ptr(),
@@ -292,13 +452,16 @@ mod tests {
                 stikpair_profile_generation(),
             )
         };
-        assert_eq!((code, expiry), (RECORD, [0; 5]));
+        assert_eq!((code, expiry), (RECORD, [ProfileSummary::default(); 5]));
     }
     #[test]
     fn invalid_buffer_stops_at_ffi() {
-        let mut expiry = 99;
+        let mut expiry = ProfileSummary {
+            expires: 99,
+            ..Default::default()
+        };
         let code = unsafe {
-            stikpair_profile_count(
+            stikpair_profile_summary(
                 0,
                 0,
                 std::ptr::null(),
@@ -310,7 +473,7 @@ mod tests {
                 0,
             )
         };
-        assert_eq!((code, expiry), (RECORD, 0));
+        assert_eq!((code, expiry), (RECORD, ProfileSummary::default()));
     }
     #[tokio::test]
     async fn stale_generation_cannot_start() {

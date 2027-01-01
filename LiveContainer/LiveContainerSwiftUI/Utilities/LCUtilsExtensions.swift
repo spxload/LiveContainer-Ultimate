@@ -239,19 +239,19 @@ extension LCUtils {
                 LCLocalDevVPNCoordinator.shared.clearPendingLaunch()
             }
             guard LCEditionInfo.hasBuiltInStikJIT else {
-                onServerMessage?("当前为 Performance 备用版，未内置 StikJIT。请安装 Ultimate 版或在设置中切换为外置 StikDebug。")
+                onServerMessage?("当前为 Performance 备用版，未内置 StikJIT。请安装 Ultimate 版或在设置中切换为外置 StikDebug。".loc)
                 return false
             }
             guard NSExtension.hasGetTaskAllowEntitlement() else {
-                onServerMessage?("当前签名缺少 get-task-allow 权限，无法使用内置 StikJIT。请通过 SideStore 或开发者证书重签。")
+                onServerMessage?("当前签名缺少 get-task-allow 权限，无法使用内置 StikJIT。请通过 SideStore 或开发者证书重签。".loc)
                 return false
             }
             let pairingStatus = LCPairingFileManager.inspectStatus()
             guard pairingStatus.isReadyForBuiltInStikJIT else {
                 if pairingStatus.exists && pairingStatus.kind == .lockdown {
-                    onServerMessage?("当前仅检测到旧版 Lockdown 配对文件，内置 StikJIT 2.0.1 需要 RemotePairing (iOS 27) 格式。请前往「设置 -> JIT -> iOS 27 本机无线自配对」免电脑一键生成。")
+                    onServerMessage?("当前仅检测到旧版 Lockdown 配对文件，内置 StikJIT 2.0.1 需要 RemotePairing (iOS 27) 格式。请前往「设置 -> JIT -> iOS 27 本机无线自配对」免电脑一键生成。".loc)
                 } else {
-                    onServerMessage?("配对文件无效或缺失：\(pairingStatus.summaryText)。请前往「设置 -> JIT -> iOS 27 本机无线自配对」一键生成，或在「性能与 JIT 中心」导入 RemotePairing 文件。")
+                    onServerMessage?("配对文件无效或缺失：%@。请前往「设置 -> JIT -> iOS 27 本机无线自配对」一键生成，或在「性能与 JIT 中心」导入 RemotePairing 文件。".localizeWithFormat(String(describing: pairingStatus.summaryText)))
                 }
                 return false
             }
@@ -272,7 +272,7 @@ extension LCUtils {
                         LCLocalDevVPNCoordinator.shared.requestRunCellularAirplaneShortcut(resumeClassicMode: classicMode)
                     }
                     if openedShortcut {
-                        onServerMessage?("检测到当前为纯移动流量（无 Wi-Fi），正在调用快捷指令「\(LCCellularJITSettings.shortcutName)」自动切飞行模式并连接回环，回调后将立即启动游戏...")
+                        onServerMessage?("检测到当前为纯移动流量（无 Wi-Fi），正在调用快捷指令「%@」自动切飞行模式并连接回环，回调后将立即启动游戏...".localizeWithFormat(String(describing: LCCellularJITSettings.shortcutName)))
                         return true
                     }
                 }
@@ -281,17 +281,17 @@ extension LCUtils {
                 }
                 if openedVPN {
                     if probe.isCellularOnly {
-                        onServerMessage?("检测到当前为纯移动流量（无 Wi-Fi），已拉起 LocalDevVPN；若流量下握手失败，可下拉控制中心短暂开启飞行模式，或在「性能与 JIT 中心」开启「流量自动飞行模式开 JIT（快捷指令联动）」。")
+                        onServerMessage?("检测到当前为纯移动流量（无 Wi-Fi），已拉起 LocalDevVPN；若流量下握手失败，可下拉控制中心短暂开启飞行模式，或在「性能与 JIT 中心」开启「流量自动飞行模式开 JIT（快捷指令联动）」。".loc)
                     } else {
-                        onServerMessage?("未检测到可用的 10.7.0.1 本地回环，正在调用 LocalDevVPN 兜底连接，返回后将立即启动游戏（无固定等待）...")
+                        onServerMessage?("未检测到可用的 10.7.0.1 本地回环，正在调用 LocalDevVPN 兜底连接，返回后将立即启动游戏（无固定等待）...".loc)
                     }
                     return true
                 }
-                onServerMessage?("未检测到可用的 10.7.0.1 本地回环（\(probe.summaryText)），且未安装 LocalDevVPN。请在代理软件中开启 10.7.0.1 本地回环，或安装并连接 LocalDevVPN 后重试。")
+                onServerMessage?("未检测到可用的 10.7.0.1 本地回环（%@），且未安装 LocalDevVPN。请在代理软件中开启 10.7.0.1 本地回环，或安装并连接 LocalDevVPN 后重试。".localizeWithFormat(String(describing: probe.summaryText)))
                 return false
             }
             if policy == .proxyLoopbackOnly && !probe.isReachable {
-                onServerMessage?("当前为「仅代理本地回环」模式，实测 \(probe.summaryText)，仍按策略直接尝试连接（未切换 VPN）...")
+                onServerMessage?("当前为「仅代理本地回环」模式，实测 %@，仍按策略直接尝试连接（未切换 VPN）...".localizeWithFormat(String(describing: probe.summaryText)))
             }
             // Preflight DDI / RSD reachability in foreground UI before restarting LiveContainer into the game.
             let docPath = LCPath.docPath.path
@@ -303,8 +303,8 @@ extension LCUtils {
             }
             let ready = (preflight["success"] as? Bool) ?? false
             if !ready {
-                let reason = (preflight["reason"] as? String) ?? (preflight["error"] as? String) ?? "未知原因"
-                onServerMessage?("内置 StikJIT 启动前准备失败：\(reason)\n\n当前回环检测：\(probe.summaryText)\n请确认代理本地回环（10.7.0.1）或 LocalDevVPN 已连通、已完成「iOS 27 本机无线自配对」、且系统已开启「开发者模式」。")
+                let reason = (preflight["reason"] as? String) ?? (preflight["error"] as? String) ?? "未知原因".loc
+                onServerMessage?("内置 StikJIT 启动前准备失败：%@\n\n当前回环检测：%@\n请确认代理本地回环（10.7.0.1）或 LocalDevVPN 已连通、已完成「iOS 27 本机无线自配对」、且系统已开启「开发者模式」。".localizeWithFormat(String(describing: reason), String(describing: probe.summaryText)))
                 return false
             }
             await MainActor.run {
@@ -628,7 +628,7 @@ extension LCUtils {
         // All refresh entry points respect the same SideStore-only preference.
         // Let SideStore choose the route after loading the actual pairing file.
         guard LCLoopbackPolicy.isSideStoreAutoCheckEnabled else {
-            onStatusMessage?("正在打开内置 SideStore，未请求切换 VPN。")
+            onStatusMessage?("正在打开内置 SideStore，未请求切换 VPN。".loc)
             openSideStore(delegate: delegate, urlStr: targetURL)
             return
         }
@@ -649,9 +649,9 @@ extension LCUtils {
             if canProceedDirectly {
                 await MainActor.run {
                     if policy == .proxyLoopbackOnly && !probe.isReachable {
-                        onStatusMessage?("当前为「仅代理本地回环」模式（未切换 LocalDevVPN），检测到 \(probe.summaryText)，正直接进入内置 SideStore...")
+                        onStatusMessage?("当前为「仅代理本地回环」模式（未切换 LocalDevVPN），检测到 %@，正直接进入内置 SideStore...".localizeWithFormat(String(describing: probe.summaryText)))
                     } else if autoRefreshAll {
-                        onStatusMessage?("\(probe.summaryText)，免切换 LocalDevVPN，正在一键刷新 SideStore...")
+                        onStatusMessage?("%@，免切换 LocalDevVPN，正在一键刷新 SideStore...".localizeWithFormat(String(describing: probe.summaryText)))
                     }
                     openSideStore(delegate: delegate, urlStr: targetURL)
                 }
@@ -664,7 +664,7 @@ extension LCUtils {
                 }
                 if openedShortcut {
                     await MainActor.run {
-                        onStatusMessage?("检测到当前为纯移动流量，已自动调用快捷指令「\(LCCellularJITSettings.shortcutName)」切换飞行模式并连接回环，回调后自动进入内置 SideStore...")
+                        onStatusMessage?("检测到当前为纯移动流量，已自动调用快捷指令「%@」切换飞行模式并连接回环，回调后自动进入内置 SideStore...".localizeWithFormat(String(describing: LCCellularJITSettings.shortcutName)))
                     }
                     return
                 }
@@ -676,15 +676,15 @@ extension LCUtils {
             if openedFallback {
                 await MainActor.run {
                     onStatusMessage?(autoRefreshAll
-                        ? "未检测到 10.7.0.1 本地回环，正在调用 LocalDevVPN 兜底连接，返回后自动一键刷新内置 SideStore..."
-                        : "未检测到 10.7.0.1 本地回环，正在调用 LocalDevVPN 兜底连接，返回后自动打开内置 SideStore...")
+                        ? "未检测到 10.7.0.1 本地回环，正在调用 LocalDevVPN 兜底连接，返回后自动一键刷新内置 SideStore...".loc
+                        : "未检测到 10.7.0.1 本地回环，正在调用 LocalDevVPN 兜底连接，返回后自动打开内置 SideStore...".loc)
                 }
                 return
             }
 
             await MainActor.run {
                 if autoRefreshAll {
-                    onStatusMessage?("未检测到 10.7.0.1 本地回环，且未安装 LocalDevVPN，仍为你打开内置 SideStore。如需自动刷新，请在代理软件开启 10.7.0.1 回环或安装 LocalDevVPN。")
+                    onStatusMessage?("未检测到 10.7.0.1 本地回环，且未安装 LocalDevVPN，仍为你打开内置 SideStore。如需自动刷新，请在代理软件开启 10.7.0.1 回环或安装 LocalDevVPN。".loc)
                 }
                 openSideStore(delegate: delegate, urlStr: targetURL)
             }

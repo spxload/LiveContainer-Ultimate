@@ -1,12 +1,11 @@
-name: Quiet Lab 3.8.19.1
+name: Quiet Lab 3.8.19.1 RU Diagnostics
 on:
   push:
-    branches: ['lab/quiet-38191']
+    branches: ['lab/quiet-38191-ru-checks']
 permissions:
   contents: read
 jobs:
   sidestore-lab:
-    if: "!startsWith(github.event.head_commit.message, 'Repackage run 53154367337')"
     runs-on: macos-26-intel
     timeout-minutes: 55
     steps:
@@ -28,7 +27,6 @@ jobs:
           retention-days: 1
           compression-level: 0
   build-ultimate:
-    if: "!startsWith(github.event.head_commit.message, 'Repackage run 53154367337')"
     name: Build StikPairFFI + LiveContainer 3.8.19 (Ultimate + ThemeMod)
     # Xcode 27.2 is the first stable toolchain used by the iPhone Duo build.
     # Keep the runner explicit so this cannot silently fall back to an iOS 26 SDK.
@@ -147,10 +145,27 @@ jobs:
           path: dist/theme-src
           persist-credentials: false
 
-      - name: Build LCAnimeTheme with light and dark presets
+      - uses: actions/checkout@v4
+        with:
+          repository: 123huaiyy/LCModHub
+          ref: v1.6.3
+          path: dist/mod-src
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: 123huaiyy/LCQuickSwitcher
+          ref: v1.1.0
+          path: dist/quick-src
+          persist-credentials: false
+      - name: Build localized modules
         run: |
           set -euo pipefail
           git -C dist/theme-src apply "$GITHUB_WORKSPACE/scripts/LCAnimeTheme-system.patch"
+          python3 scripts/ru_modules.py
+          python3 scripts/validate_ru_localization.py
+          export DEVELOPER_DIR="$(xcode-select -p)"
+          bash dist/mod-src/scripts/build.sh
+          bash dist/quick-src/scripts/build.sh
           DEVELOPER_DIR="$(xcode-select -p)" bash dist/theme-src/scripts/build.sh
 
       - name: Fetch pinned public 3.8.18.3 companion components
@@ -215,11 +230,6 @@ jobs:
     permissions:
       contents: read
       actions: read
-    if: >-
-      !cancelled() &&
-      ((needs.build-ultimate.result == 'success' && needs.sidestore-lab.result == 'success') ||
-       (startsWith(github.event.head_commit.message, 'Repackage run 53154367337') &&
-        needs.build-ultimate.result == 'skipped' && needs.sidestore-lab.result == 'skipped'))
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -230,13 +240,13 @@ jobs:
           name: host-lab
           path: build/host
           github-token: ${{ github.token }}
-          run-id: ${{ startsWith(github.event.head_commit.message, 'Repackage run 53154367337') && '53154367337' || github.run_id }}
+          run-id: ${{ github.run_id }}
       - uses: actions/download-artifact@v4
         with:
           name: guest-lab
           path: build/guest
           github-token: ${{ github.token }}
-          run-id: ${{ startsWith(github.event.head_commit.message, 'Repackage run 53154367337') && '53154367337' || github.run_id }}
+          run-id: ${{ github.run_id }}
       - name: Check lab packaging and assemble the test IPA
         run: |
           set -euo pipefail

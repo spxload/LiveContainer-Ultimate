@@ -178,7 +178,7 @@ struct LCAppSettingsView: View {
                         Spacer()
                         if let scriptVal = model.jitLaunchScriptJs, !scriptVal.isEmpty {
                             let label: String = {
-                                if scriptVal == "auto" { return "自动匹配 (StikDebug 规则)" }
+                                if scriptVal == "auto" { return "自动匹配 (StikDebug 规则)".loc }
                                 if scriptVal == "/Frameworks/StikJIT.framework/universal.js" { return "universal.js" }
                                 if scriptVal == "/Frameworks/StikJIT.framework/legacy.js" { return "legacy.js" }
                                 if scriptVal == "/Geode.js" { return "Geode.js" }

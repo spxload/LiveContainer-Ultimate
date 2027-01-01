@@ -610,7 +610,7 @@ final class LCBuiltInThemeHostBridge: NSObject {
         completion: @escaping (Bool, String?) -> Void
     ) {
         guard let appModel = findAppModel(bundlePath: bundlePath, folderName: folderName, isShared: isShared) else {
-            completion(false, "无法在主列表中定位该应用，请刷新后重试。")
+            completion(false, "无法在主列表中定位该应用，请刷新后重试。".loc)
             return
         }
         if appModel.delegate == nil, let host = hostView {
@@ -741,7 +741,7 @@ final class LCBuiltInThemeHostBridge: NSObject {
     ) {
         guard !isShared,
               let appModel = findAppModel(bundlePath: bundlePath, folderName: folderName, isShared: isShared) else {
-            completion(false, "找不到可卸载的私有应用。")
+            completion(false, "找不到可卸载的私有应用。".loc)
             return
         }
         Task { @MainActor in

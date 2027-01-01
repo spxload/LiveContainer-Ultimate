@@ -29,6 +29,15 @@ struct LCRPReport: Codable {
         struct Component: Codable {
             let name: String
             let seconds: Int64
+            // Older history entries have no counters.
+            var total: Int? = nil
+            var expired: Int? = nil
+            var repeated: Int? = nil
+            var remaining: Int? = nil
+            var earliest: Int64? = nil
+            var latest: Int64? = nil
+            var templateValid: Bool? = nil
+            var exactCopies, matchingEntitlements, commonCertificate: Int?
             var date: Date? { seconds > 0 ? Date(timeIntervalSince1970: Double(seconds)) : nil }
         }
         var components: [Component]? = nil
@@ -203,10 +212,11 @@ enum LCRPOwnService {
         }
     }
 
-    static func run(own: in_addr, port: UInt16) -> LCRPReport {
+    static func run(own: in_addr, port: UInt16, includeVPN: Bool = true) -> LCRPReport {
         var attempts: [LCRPReport.Attempt] = []
         for (label,ip) in [("Wi-Fi",own),("localhost",in_addr(s_addr:inet_addr("127.0.0.1"))),
                             ("VPN",in_addr(s_addr:inet_addr("10.7.0.1")))] {
+            if label == "VPN" && !includeVPN { continue }
             guard !Task.isCancelled, wifiAddress()?.s_addr == own.s_addr else {
                 return .skipped("changed")
             }
@@ -233,7 +243,7 @@ final class LCRPDiscovery: NSObject, @preconcurrency NetServiceBrowserDelegate, 
     private static var busy = false
     private init(_ address: in_addr) { own = address; super.init() }
 
-    static func inspect(readProfiles: Bool = false) async -> LCRPReport {
+    static func inspect(readProfiles: Bool = false, includeVPN: Bool = true) async -> LCRPReport {
         guard !busy else { return .skipped("busy") }
         guard let address = LCRPOwnService.wifiAddress() else { return .skipped("changed") }
         busy = true
@@ -247,7 +257,7 @@ final class LCRPDiscovery: NSObject, @preconcurrency NetServiceBrowserDelegate, 
         })
         guard !Task.isCancelled, let port else { return .skipped(search.failed ? "browse" : "missing") }
         let work = Task.detached(priority:.utility) {
-            var report = LCRPOwnService.run(own:address,port:port)
+            var report = LCRPOwnService.run(own:address,port:port,includeVPN:includeVPN)
             if let generation {
                 report.profiles = LCProfileCheck.inspect(report, own:address, generation:generation)
             }

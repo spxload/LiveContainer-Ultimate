@@ -10,6 +10,13 @@ import Foundation
             return Request.make(rp,write:true,started:0,now:time,date:Date(timeIntervalSince1970:0))
         }
         let job=inspect()!
+        let repeated=LCRPReport.Profiles(path:"VPN",code:19,expiry:nil,liveExpiry:nil,ms:344,
+            components:[.init(name:"LiveContainer",seconds:-1),.init(name:"LiveProcess",seconds:86400)])
+        let measurement=LCRPReport(discovery:"found",port:62027,attempts:[.init(path:"VPN",status:.answered,ms:11,version:26)],profiles:repeated)
+        let blocked=Request.make(measurement,write:true,started:0,now:1,date:Date(timeIntervalSince1970:0))
+        precondition(blocked?.write == false && blocked?.receipt("verified",1,1) == "unconfirmed")
+        precondition(blocked?.receipt("ambiguous",0,0) == "ambiguous")
+        print("PASS ambiguous profiles only allow a read-only check")
         precondition(inspect("Wi-Fi")==nil && inspect("external")==nil)
         precondition(inspect("VPN",["LiveContainer"])==nil)
         precondition(inspect("VPN",["LiveContainer","LiveProcess","LiveProcess"])==nil)

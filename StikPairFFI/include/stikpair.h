@@ -13,9 +13,15 @@ extern "C" {
 // Diagnostic only. Nonnegative result = profile count. One expiry per embedded profile. 0 = unknown, -1 = ambiguous.
 uint64_t stikpair_profile_generation(void);
 void stikpair_cancel_profile_check(void);
-int32_t stikpair_profile_count(uint32_t ipv4_host_order, uint16_t port,
+typedef struct {
+    int64_t expires;
+    uint32_t total, expired, repeated, remaining;
+    int64_t earliest, latest;
+    uint32_t template_valid, embedded_copy, matching_entitlements, common_certificate;
+} StikPairProfileSummary;
+int32_t stikpair_profile_summary(uint32_t ipv4_host_order, uint16_t port,
     const uint8_t *data, size_t len, const uint8_t *templates, size_t templates_len,
-    int64_t *expiries, size_t count, uint64_t generation);
+    StikPairProfileSummary *expiries, size_t count, uint64_t generation);
 
 typedef void (*StikPairReadyCb)(void *ctx,
                                 const char *service_id,

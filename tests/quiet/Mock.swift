@@ -28,7 +28,11 @@ class BGTaskScheduler {
         let t=BGAppRefreshTask();requests=[];handler!(t);return t
     }
 }
-class UIApplication { static let shared=UIApplication(); enum State {case background,active}; var applicationState=State.background; var isProtectedDataAvailable=true }
+extension ProcessInfo { var isLowPowerModeEnabled: Bool { false } }
+class UIApplication {
+    enum Refresh { case available }
+    let backgroundRefreshStatus = Refresh.available
+     static let shared=UIApplication(); enum State {case background,active}; var applicationState=State.background; var isProtectedDataAvailable=true }
 struct MockBundle {
     static let main=MockBundle()
     var builtInPlugInsURL:URL? {URL(fileURLWithPath:"/tmp")}
@@ -37,6 +41,14 @@ struct MockBundle {
     func object(forInfoDictionaryKey:String)->Any?{if forInfoDictionaryKey=="LCQuietLabV1"{return Fixture.lab};return ["resigned.renewalcheck"]}
 }
 enum Fixture {
+    static var snapshot: LCNetworkSample {
+        var sample = LCNetworkSample()
+        sample.known = true
+        sample.add("en0", 0xc0a80103)
+        if network { sample.add("utun4", 0xc6120001) }
+        return sample
+    }
+    static var viaVPN=false
     static var lab=true, success=false, hold=false;static var code:Int32=2;static var days=2
     static var ext=true, network=true, pair=true, delay=false, echo=true
     static var defaults=UserDefaults(suiteName: UUID().uuidString)!
@@ -48,8 +60,8 @@ struct LCPairingEvidence {
 }
 struct LCLocalDevVPNCoordinator {
     let bothPeersMatch:Bool
-    struct Trace {let peer = "10.7.0.1"}
-    let udpTrace = Trace(), tcpTrace = Trace()
+    struct Trace {let stage = "passed"; let peer = "10.7.0.1"}
+    let udpTrace = Trace(), tcpTrace = Trace(), lockdownTrace = Trace()
     var udpOK:Bool {bothPeersMatch}
     var tcpSelfEchoOK:Bool {bothPeersMatch}
     let tcpLockdownOK=false
@@ -59,12 +71,15 @@ struct LCLocalDevVPNCoordinator {
     }
 }
 
+typealias LCLoopbackProbeResult = LCLocalDevVPNCoordinator
 struct LCRPDiscovery {
-    static func inspect(readProfiles: Bool = false) async -> LCRPReport {
+    static func inspect(readProfiles: Bool = false, includeVPN: Bool = true) async -> LCRPReport {
+        if !includeVPN { return .init(discovery:"found",port:62027,attempts:[.init(path:"localhost",status:.closed,ms:7,version:nil)]) }
         if Fixture.success {
-            var result=LCRPReport(discovery:"found",port:62027,attempts:[.init(path:"Wi-Fi",status:.answered,ms:30,version:26)])
+            let path = Fixture.viaVPN ? "VPN" : "Wi-Fi"
+            var result=LCRPReport(discovery:"found",port:62027,attempts:[.init(path:path,status:.answered,ms:30,version:26)])
             if readProfiles {
-                result.profiles = .init(path:"Wi-Fi",code:Fixture.code,expiry:nil,liveExpiry:nil,ms:40,components:
+                result.profiles = .init(path:path,code:Fixture.code,expiry:nil,liveExpiry:nil,ms:40,components:
                     ["LiveContainer","LiveProcess"].map{ .init(name:$0,seconds:Int64(Date().timeIntervalSince1970)+Int64(Fixture.days*86400)) })
             }
             return result
@@ -85,4 +100,13 @@ extension String {var loc:String {self}}
         completion(write ? "verified":"wouldRenew",write ? 2:0,2)
     }
     static func cancel() {let done=saved;saved=nil;done?("interrupted",0,0)}
+}
+
+enum LCMeasurementHost {
+    static func inspect() async -> LCConditionReport.Host {
+        .init(sideStore:true,appGroup:true,helper:true,bundledDDI:true,cachedFiles:3,requiredFiles:3,
+              signedDebug:true,profileDebug:true,signedMemory:false,profileMemory:false,
+              localUDP:true,localTCP:true,osMajor:27,osMinor:2,osPatch:1)
+    }
+    static func query() async -> LCConditionReport.DDI { .mounted }
 }

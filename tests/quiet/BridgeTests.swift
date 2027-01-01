@@ -36,11 +36,11 @@ enum LCPairingFileManager {
         precondition(LCProfileCheck.inspect(report([ok]),own:own,generation:id)==nil)
         print("PASS cancellation invalidates old generation")
         let bad=Data("bad".utf8)
-        var dates=[Int64](repeating:12,count:5)
+        var dates=[StikPairProfileSummary](repeating:.init(expires:12,total:3,expired:1,repeated:1,remaining:1,earliest:0,latest:0,template_valid:0,embedded_copy:0,matching_entitlements:0,common_certificate:0),count:5)
         let code = bad.withUnsafeBytes { (data:UnsafeRawBufferPointer) in
-            stikpair_profile_count(0,62027,data.bindMemory(to:UInt8.self).baseAddress,data.count,data.bindMemory(to:UInt8.self).baseAddress,data.count,&dates,5,LCProfileCheck.generation())
+            stikpair_profile_summary(0,62027,data.bindMemory(to:UInt8.self).baseAddress,data.count,data.bindMemory(to:UInt8.self).baseAddress,data.count,&dates,5,LCProfileCheck.generation())
         }
-        precondition(code == -1 && dates == Array(repeating:0,count:5))
+        precondition(code == -1 && dates.allSatisfy({ $0.expires == 0 && $0.total == 0 && $0.expired == 0 && $0.repeated == 0 && $0.remaining == 0 }))
         print("PASS real Swift to Rust ABI rejects invalid record")
         let app=LCPairingFileManager.base
         let plugins=app.appendingPathComponent("PlugIns")
