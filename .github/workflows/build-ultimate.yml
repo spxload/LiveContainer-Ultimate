@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   sidestore-lab:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
@@ -14,7 +14,7 @@ jobs:
           persist-credentials: false
       - uses: maxim-lobanov/setup-xcode@v1.6.0
         with:
-          xcode-version: latest-stable
+          xcode-version: '26.6'
       - name: Install build tool
         run: command -v ldid || brew install ldid
       - name: Build SideStore in isolation
