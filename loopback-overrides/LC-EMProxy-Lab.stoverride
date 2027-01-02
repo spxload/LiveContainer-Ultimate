@@ -1,0 +1,14 @@
+name: LC EMProxy Lab
+desc: 'Только 10.7.0.1 через локальный узел WireGuard. Для проверки с EMProxy в LiveContainer. Отключите другие правила для этого адреса на время теста.'
+# Public local-only SideStore.conf fixtures. Never use these as personal VPN keys.
+proxies:
+  - name: LC-EMProxy-Lab
+    type: wireguard
+    server: 127.0.0.1
+    port: 51820
+    ip: 10.7.0.10
+    private-key: "AIIeeUDvk3NeAFJ9BWCQvPJize/9WZibMnGJ/0rt5k4="
+    public-key: "kHDoekeYhBvfW9a9UQ+UCmpbG423eejTjcjW+DT+JF0="
+    udp: true
+rules:
+  - IP-CIDR,10.7.0.1/32,LC-EMProxy-Lab,no-resolve

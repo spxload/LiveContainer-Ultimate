@@ -284,3 +284,53 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
+
+  release-quiet:
+    needs: combine
+    if: github.repository == 'spxload/LiveContainer-Ultimate' && github.event_name == 'push' && github.ref == 'refs/heads/lab/quiet-38191-emproxy'
+    permissions:
+      actions: read
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: Quiet-Lab
+          path: build/quiet
+      - name: Verify the combined IPA and require fresh Russian notes
+        id: assets
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ "$BEFORE" != 0000000000000000000000000000000000000000 ]]; then
+            git rev-parse --verify "$BEFORE^{commit}"
+            if git diff --quiet "$BEFORE" HEAD -- docs/quiet-updates.ru.md; then
+              echo '::error::Обновите описание изменений в docs/quiet-updates.ru.md'
+              exit 1
+            fi
+          fi
+          python3 -B scripts/prepare_quiet_release.py "$GITHUB_SHA" build/quiet release >> "$GITHUB_OUTPUT"
+          (cd release && sha256sum -c SHA256SUMS.txt)
+      - name: Publish the lab prerelease after downloading and checking the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.assets.outputs.tag }}
+          TITLE: ${{ steps.assets.outputs.title }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --json isDraft,targetCommitish > existing.json; then
+            jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha' existing.json
+          else
+            gh release create "$TAG" --draft --prerelease --target "$GITHUB_SHA" --title "$TITLE" --notes-file docs/quiet-updates.ru.md
+          fi
+          gh release upload "$TAG" release/*.ipa release/*.stoverride release/SHA256SUMS.txt --clobber
+          gh release download "$TAG" --dir verify
+          (cd verify && sha256sum -c ../release/SHA256SUMS.txt)
+          cmp release/SHA256SUMS.txt verify/SHA256SUMS.txt
+          gh release edit "$TAG" --draft=false --prerelease --latest=false
