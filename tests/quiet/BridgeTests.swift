@@ -10,6 +10,9 @@ enum LCPairingFileManager {
 }
 @main enum BridgeTests {
     static func main() throws {
+        precondition(MemoryLayout<LCEMStats>.size == 32)
+        precondition(lc_em_stop().failed == 1)
+        print("PASS EMProxy stats through the real C ABI")
         let own = in_addr(s_addr:inet_addr("192.0.2.1"))
         let ok = LCRPReport.Attempt(path:"VPN",status:.answered,ms:1,version:19)
         let silent = LCRPReport.Attempt(path:"Wi-Fi",status:.silent,ms:2,version:nil)

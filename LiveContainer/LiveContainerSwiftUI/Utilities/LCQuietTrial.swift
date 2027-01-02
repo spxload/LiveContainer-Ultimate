@@ -1,5 +1,6 @@
 #if os(iOS) && !targetEnvironment(macCatalyst)
 import BackgroundTasks
+import StikPairFFI
 import UIKit
 import Darwin
 import SwiftUI
@@ -7,8 +8,62 @@ import SwiftUI
 // This trial measures scheduling, transport and optional profile read access. Never launch a VPN,
 // an intent, a sign-in flow or the interactive SideStore fallback from here.
 @MainActor
+private final class LCEMRun {
+    private var active = false
+    private var report = LCConditionReport.EM()
+    init() {
+        switch lc_em_start() {
+        case 0: active = true
+        case 1: report.state = .busy
+        default: report.state = .failed
+        }
+    }
+    @discardableResult func finish() -> LCConditionReport.EM {
+        guard active else { return report }
+        active = false
+        let s = lc_em_stop()
+        report.received = s.received
+        report.sessions = s.sessions
+        report.tcp = s.tcp
+        report.udp = s.udp
+        report.sent = s.sent
+        report.rejected = s.rejected
+        report.retries = s.retries
+        report.failed = s.failed
+        if s.failed > 0 { report.state = .failed }
+        else if s.sent > 0 { report.state = .sent }
+        else if s.sessions > 0 { report.state = .handshake }
+        else if s.received > 0 { report.state = .noHandshake }
+        else { report.state = .noTraffic }
+        return report
+    }
+}
+
+@MainActor
 final class LCQuietTrial: ObservableObject {
     static let shared = LCQuietTrial()
+    private let emKey = "LCQuietEMProxy.v1"
+    @Published private(set) var emEnabled = false
+    private var backgroundEM: LCEMRun?
+    func setEM(_ value: Bool) {
+        emEnabled = value
+        defaults.set(value, forKey: emKey)
+        if !value { backgroundEM?.finish() }
+    }
+
+    // Only start for the duration of a check. A busy port belongs to
+    // someone else and must never be stopped by this caller.
+    private func responder(_ network: LCNetworkSample) -> LCEMRun? {
+        guard emEnabled, !network.tunnels.isEmpty else { return nil }
+        return LCEMRun()
+    }
+
+    static func quickProbe() async -> LCLoopbackProbeResult {
+        let run = shared.responder(interfaces())
+        defer { run?.finish() }
+        return await LCLocalDevVPNCoordinator.probeLoopbackAsync()
+    }
+
     private let enabledKey = "LCQuietTrialEnabled.v1"
     private let readKey = "LCQuietReadProfiles.v1"
     @Published private(set) var readProfiles = false
@@ -39,6 +94,7 @@ final class LCQuietTrial: ObservableObject {
            let log = try? JSONDecoder().decode(LCConditionLog.self, from:data), log.schema == 1 {
             measurements = log
         }
+        emEnabled = defaults.bool(forKey: emKey)
         readProfiles = defaults.bool(forKey: readKey)
         enabled = defaults.bool(forKey: enabledKey)
         guestEnabled = enabled && readProfiles && defaults.bool(forKey:guestKey) && supportsGuest
@@ -176,6 +232,7 @@ final class LCQuietTrial: ObservableObject {
                 return
             }
             guard Self.hasWiFiAndTunnel() else { self.finish(id, "network"); return }
+            self.backgroundEM = self.responder(self.initialNetwork)
             let probe = await LCLocalDevVPNCoordinator.probeLoopbackAsync()
             guard !Task.isCancelled, self.token == id else { return }
             self.backgroundSample?.transport(probe)
@@ -217,7 +274,8 @@ final class LCQuietTrial: ObservableObject {
         guard shared.token == nil, !shared.checking else { return .skipped("busy") }
         guard hasWiFiAndTunnel() else { return .skipped("changed") }
         shared.checking = true
-        defer { shared.checking = false }
+        let em = shared.responder(interfaces())
+        defer { em?.finish(); shared.checking = false }
         return await LCRPDiscovery.inspect(readProfiles: shared.readProfiles)
     }
 
@@ -281,12 +339,15 @@ final class LCQuietTrial: ObservableObject {
         let network = Self.interfaces()
         var entry = sample(returned ? .returned : .manual, label, network)
         var rp: LCRPReport?
+        var em: LCEMRun?
+        defer { em?.finish() }
         var result = "locked"
         if entry.protectedDataAvailable == true {
             let evidence = await Task.detached(priority:.utility) { LCPairingEvidence.inspect() }.value
             guard !Task.isCancelled else { return false }
             entry.pairing(evidence)
             entry.fullScan = true
+            em = responder(network)
             entry.host = await LCMeasurementHost.inspect()
             guard !Task.isCancelled else { return false }
             result = "network"
@@ -324,6 +385,7 @@ final class LCQuietTrial: ObservableObject {
         guard !Task.isCancelled else { return false }
         entry.networkChanged = Self.interfaces().changed(from:network)
         if entry.networkChanged == true || rp?.discovery == "changed" { result = "changed" }
+        entry.emProxy = em?.finish()
         entry.finish(result, ms:Int((ProcessInfo.processInfo.systemUptime-start)*1000), rp:rp, guest:nil)
         append(entry)
         return true
@@ -340,6 +402,8 @@ final class LCQuietTrial: ObservableObject {
         currentTask = nil
         running?.cancel()
         LCQuietIPC.cancel()
+        backgroundSample?.emProxy = backgroundEM?.finish()
+        backgroundEM = nil
         running = nil
         task?.expirationHandler = nil
         let ms = Int((ProcessInfo.processInfo.systemUptime - startTime) * 1000)

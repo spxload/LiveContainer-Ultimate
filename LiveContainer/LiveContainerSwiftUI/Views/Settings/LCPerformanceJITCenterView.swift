@@ -1727,7 +1727,11 @@ struct LCLoopbackProxyGuideView: View {
         pairingEvidence = nil
         isProbing = true
         Task {
+            #if os(iOS) && !targetEnvironment(macCatalyst)
+            let result = await LCQuietTrial.quickProbe()
+            #else
             let result = await LCLocalDevVPNCoordinator.probeLoopbackAsync()
+            #endif
             let evidence = await Task.detached(priority: .userInitiated) {
                 LCPairingEvidence.inspect()
             }.value
@@ -2030,7 +2034,11 @@ struct LCCellularAirplaneShortcutView: View {
     private func refreshProbe() {
         isProbing = true
         Task {
+            #if os(iOS) && !targetEnvironment(macCatalyst)
+            let result = await LCQuietTrial.quickProbe()
+            #else
             let result = await LCLocalDevVPNCoordinator.probeLoopbackAsync()
+            #endif
             await MainActor.run {
                 self.probe = result
                 self.isProbing = false

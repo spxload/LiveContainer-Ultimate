@@ -98773,6 +98773,193 @@
           }
         }
       }
+    },
+    "em.toggle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EMProxy in LiveContainer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EMProxy в LiveContainer"
+          }
+        }
+      }
+    },
+    "em.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs on 127.0.0.1:51820 only during checks and enabled background work. Requires a compatible WireGuard peer. Does not switch VPNs."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер работает на 127.0.0.1:51820 во время проверок и разрешённых фоновых задач. Нужен совместимый узел WireGuard. VPN не переключается."
+          }
+        }
+      }
+    },
+    "em.busy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UDP port 51820 is in use"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порт UDP 51820 занят"
+          }
+        }
+      }
+    },
+    "em.noTraffic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No packets arrived on port 51820"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На порт 51820 пакеты не пришли"
+          }
+        }
+      }
+    },
+    "em.noHandshake" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packets arrived without a valid handshake"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пакеты пришли, рукопожатие не состоялось"
+          }
+        }
+      }
+    },
+    "em.handshake" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handshake processed, no data sent back"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рукопожатие обработано, данные не отправлены"
+          }
+        }
+      }
+    },
+    "em.sent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data sent back to WireGuard"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пакеты отправлены обратно в WireGuard"
+          }
+        }
+      }
+    },
+    "em.failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server or send error"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ошибка сервера или отправки"
+          }
+        }
+      }
+    },
+    "em.count" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datagrams %ld · Handshakes %ld · New attempts %ld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Датаграмм %ld · Рукопожатий %ld · Повторов %ld"
+          }
+        }
+      }
+    },
+    "em.packets" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inside WireGuard TCP %ld · UDP %ld · Sent back %ld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Внутри WireGuard TCP %ld · UDP %ld · Отправлено обратно %ld"
+          }
+        }
+      }
+    },
+    "em.errors" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejected %ld · Errors %ld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отклонено %ld · Ошибок %ld"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

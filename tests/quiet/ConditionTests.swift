@@ -14,16 +14,22 @@
         precondition(control.ddi == .noRoute && control.profileStage == "count")
         precondition(control.udp?.peer == .expected && control.networkChanged == false)
         precondition(LCQuietIPC.calls.isEmpty && trial.plan.history.isEmpty)
+        precondition(!trial.emEnabled && control.emProxy == nil && EMFixture.starts == 0)
+        trial.setEM(true)
         Fixture.success = false
         let silent = await trial.measure(.speedDual)
         let failure = trial.measurements.samples[0]
+        precondition(failure.emProxy?.state == .sent && failure.emProxy?.tcp == 2)
+        precondition(EMFixture.starts == 1 && EMFixture.stops == 1)
         precondition(silent && failure.read == nil && failure.attempts.first?.status == .silent)
         print("PASS separate echo, greeting and profile outcomes, no renewal during manual checks")
         Fixture.network = false
         _ = await trial.measure(.noVPN)
         precondition(trial.measurements.samples.first?.attempts.map(\.path) == ["localhost"])
         precondition(trial.measurements.samples.first?.udp == nil)
+        precondition(EMFixture.starts == 1)
         Fixture.network = true
+        EMFixture.status = 1
         Fixture.delay = true
         let scan = Task { @MainActor in await trial.measure(.stash, returned:true) }
         try await Task.sleep(nanoseconds:30_000_000)
@@ -35,12 +41,16 @@
         let changed = trial.measurements.samples[0]
         precondition(done && changed.networkChanged == true && changed.condition == .unspecified)
         precondition(changed.attempts.isEmpty)
+        precondition(changed.emProxy?.state == .busy && EMFixture.stops == 1)
+        EMFixture.status = 0
         print("PASS no VPN, changed network, no guessed VPN name, no overlapping checks")
         Fixture.network = true
         let stopped = Task { @MainActor in await trial.measure(.stash) }
         try await Task.sleep(nanoseconds:30_000_000)
         stopped.cancel()
         let cancelled = await stopped.value
+        precondition(EMFixture.starts == 3 && EMFixture.stops == 2)
+        print("PASS opt-in, busy port, no tunnel, cleanup on cancellation")
         precondition(!cancelled && trial.measurements.samples.count == 4 && !trial.checking)
         Fixture.delay = false
         Fixture.success = true

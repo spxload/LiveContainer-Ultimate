@@ -110,3 +110,14 @@ enum LCMeasurementHost {
     }
     static func query() async -> LCConditionReport.DDI { .mounted }
 }
+
+enum EMFixture {
+    static var starts = 0, stops = 0
+    static var status: Int32 = 0
+    struct Stats {
+        var received:UInt32=4, sessions:UInt32=1, tcp:UInt32=2, udp:UInt32=0, sent:UInt32=2
+        var retries:UInt32=0, rejected:UInt32=0, failed:UInt32=0
+    }
+}
+func lc_em_start() -> Int32 { EMFixture.starts += 1; return EMFixture.status }
+func lc_em_stop() -> EMFixture.Stats { EMFixture.stops += 1; return .init() }

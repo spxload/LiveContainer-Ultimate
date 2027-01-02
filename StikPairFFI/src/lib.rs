@@ -6,6 +6,7 @@
 // publishes them via `NetService` (mDNSResponder), needing only Local Network.
 
 mod profile_check;
+mod emproxy;
 use std::ffi::{c_char, c_void, CStr, CString};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::ptr;

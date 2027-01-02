@@ -10,6 +10,14 @@
 extern "C" {
 #endif
 
+// Exclusive, fixed localhost UDP responder. Only stop a successful start.
+// Start status: 0 started, 1 address in use, 2 unavailable.
+typedef struct {
+    uint32_t received, sessions, tcp, udp, sent, rejected, retries, failed;
+} LCEMStats;
+int32_t lc_em_start(void);
+LCEMStats lc_em_stop(void);
+
 // Diagnostic only. Nonnegative result = profile count. One expiry per embedded profile. 0 = unknown, -1 = ambiguous.
 uint64_t stikpair_profile_generation(void);
 void stikpair_cancel_profile_check(void);

@@ -1,23 +1,45 @@
-name: Quiet Lab 3.8.19.1 RU Diagnostics
+name: Quiet Lab 3.8.19.1 RU EMProxy
 on:
   push:
-    branches: ['lab/quiet-38191-ru-checks']
+    branches: ['lab/quiet-38191-emproxy']
 permissions:
   contents: read
 jobs:
   sidestore-lab:
+    permissions:
+      contents: read
+      actions: read
     runs-on: macos-26-intel
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      # Unchanged SideStore from the previous Russian lab build (ddec5b0).
+      # Fall back to the original source build when the artifact expires.
+      - name: Verify and reuse the pinned guest if available
+        id: reuse
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ "$(git rev-parse HEAD:SideStorePatches)" == d045111ca790417494e373ac5ae6eade94f2feeb ]] &&
+             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18433053914/zip" > "$RUNNER_TEMP/guest.zip"; then
+            echo "d011ba2faf6fd68abd08c586e9c43222480404c43df172c18c81c4a4bf1577f7  $RUNNER_TEMP/guest.zip" | shasum -a 256 -c -
+            mkdir -p dist/ss-lab
+            unzip -p "$RUNNER_TEMP/guest.zip" SideStore-Lab.ipa > dist/ss-lab/SideStore-Lab.ipa
+            unzip -tq dist/ss-lab/SideStore-Lab.ipa
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: maxim-lobanov/setup-xcode@v1.6.0
+        if: steps.reuse.outputs.ready != 'true'
         with:
           xcode-version: '26.6'
       - name: Install build tool
+        if: steps.reuse.outputs.ready != 'true'
         run: command -v ldid || brew install ldid
       - name: Build SideStore in isolation
+        if: steps.reuse.outputs.ready != 'true'
         run: bash scripts/build_sidestore_lab.sh
       - uses: actions/upload-artifact@v4
         with:

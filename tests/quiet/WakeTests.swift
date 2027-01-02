@@ -19,6 +19,7 @@
         Fixture.delay=["expired","stopped","duplicate"].contains(mode)
         Fixture.echo=mode != "noEcho"
         UIApplication.shared.isProtectedDataAvailable=mode != "locked"
+        test.setEM(true)
         let t=os.wake()
         await wait()
         if mode=="expired" { t.expirationHandler?() }
@@ -37,7 +38,10 @@
             precondition(test.plan.backgroundCount==1)
             precondition(test.plan.history.first?.state == (mode=="duplicate" ? "echo":mode))
         }
+        let runs = ["locked","noExtension","noPair","network"].contains(mode) ? 0 : 1
+        precondition(EMFixture.starts == runs && EMFixture.stops == runs)
         if mode == "echo" {
+            precondition(test.measurements.samples.first?.emProxy?.sessions == 1)
             precondition(test.plan.history.first?.rp?.attempts.first?.status == .silent)
             let copy = try! JSONDecoder().decode(LCQuietPolicy.Plan.self,from:JSONEncoder().encode(test.plan))
             precondition(copy.history.first?.rp?.port == 62027)

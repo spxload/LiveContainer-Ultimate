@@ -101,6 +101,14 @@ struct LCConditionReport: Codable {
         case mounted, unmounted, deviceOK, noFile, timeout, pairError, deviceFailed
         case noRoute, disabled, noHelper, interrupted
     }
+    struct EM: Codable {
+        enum State: String, Codable { case busy, failed, noTraffic, noHandshake, handshake, sent }
+        var state: State = .noTraffic
+        var received: UInt32 = 0, sessions: UInt32 = 0, retries: UInt32 = 0
+        var tcp: UInt32 = 0, udp: UInt32 = 0, sent: UInt32 = 0
+        var rejected: UInt32 = 0, failed: UInt32 = 0
+    }
+    var emProxy: EM?
     var host: Host?
     var ddi: DDI?
     var probeMs, pairingMs, ddiMs: Int?
@@ -288,6 +296,17 @@ struct LCConditionSection: View {
         }
     }
 
+    @ViewBuilder private func emRows(_ em: LCConditionReport.EM) -> some View {
+        Text("EMProxy · " + ("em." + em.state.rawValue).loc)
+        if em.state != .busy {
+            Text("em.count".localizeWithFormat(Int(em.received), Int(em.sessions), Int(em.retries)))
+            Text("em.packets".localizeWithFormat(Int(em.tcp), Int(em.udp), Int(em.sent)))
+            if em.failed > 0 || em.rejected > 0 {
+                Text("em.errors".localizeWithFormat(Int(em.rejected), Int(em.failed)))
+            }
+        }
+    }
+
     private func summary(_ item: LCConditionReport) -> some View {
         let title = item.trigger == .manual ? item.condition.title : ("measure." + item.trigger.rawValue).loc
         return VStack(alignment:.leading, spacing:4) {
@@ -297,6 +316,7 @@ struct LCConditionSection: View {
             } else if item.outcome != "completed" {
                 Text(("quiet." + item.outcome).loc)
             }
+            if let em = item.emProxy { emRows(em) }
             DisclosureGroup("measure.details".loc) { details(item) }
             if let lockdown = item.lockdownQuery {
                 Text("UDP " + symbol(item.udp) + "   TCP " + symbol(item.tcp) + "   QueryType " + (lockdown ? "✓" : "×"))
@@ -326,6 +346,9 @@ struct LCConditionSection: View {
             Picker("measure.label".loc, selection:$label) {
                 ForEach(LCCondition.allCases, id: \.self) { Text($0.title).tag($0) }
             }.disabled(job != nil)
+            Toggle("em.toggle".loc, isOn:Binding(get:{trial.emEnabled},set:{trial.setEM($0)}))
+                .disabled(trial.checking || job != nil)
+            if trial.emEnabled { Text("em.help".loc).font(.caption).foregroundColor(.secondary) }
             Toggle("profileCheck.toggle".loc, isOn:Binding(get:{trial.readProfiles},set:{ trial.setReadProfiles($0) }))
             Button("measure.run".loc) { run() }.disabled(trial.checking || job != nil)
             if job != nil { ProgressView() }
